@@ -29,14 +29,14 @@
 - **Configurable timer.** Focus sessions default to 25 minutes, short breaks to 5 minutes and long breaks to 15 minutes. A long break comes after every 4 focus sessions. All of these can be changed.
 - **Daily goal.** The default goal is 16 focus sessions a day, and you can set your own. Only completed sessions count toward it.
 - **Tags.** Assign each session to a task or project, then filter your stats by tag.
-- **Notes and interruptions.** Add a note to a session, count internal and external interruptions, and mark a session as interrupted or abandoned.
+- **Notes and interruptions.** Add a note to a session and count internal and external interruptions. A focus session stopped early is logged as abandoned and doesn't count toward the goal: a Pomodoro is indivisible.
 - **Notifications and sound.** You get a native desktop notification and a chime when a session or a break ends. If neither is available, the terminal bell rings instead.
 - **Stats.**
   - Totals for today and for the week, with the daily goal shown on the chart
   - GitHub-style heatmap
   - Per-tag breakdown
   - Goal streaks
-  - Completed vs. interrupted sessions
+  - Completed vs. abandoned focus sessions
 - **History.** Edit or delete past sessions, or add one you forgot to log.
 - **Import and export.**
   - JSON for a full backup and restore, either merged with your existing data or replacing it
@@ -50,7 +50,9 @@
 pomo                              # open the TUI
 
 pomo start --tag writing          # start a focus session
-pomo pause | resume | stop | skip
+pomo pause | resume
+pomo skip                         # end a break early
+pomo abandon                      # stop a focus session early
 pomo status --json                # current state, for status bars
 
 pomo stats --week                 # this week's sessions vs. your goal
@@ -64,7 +66,7 @@ pomo config set dailyGoal 12
 | Key       | Action                                  |
 | --------- | --------------------------------------- |
 | `space`   | start / pause                           |
-| `s`       | skip to the next phase                  |
+| `s`       | skip the current break                  |
 | `x`       | abandon the current session             |
 | `i` / `e` | log an internal / external interruption |
 | `t`       | pick a tag                              |
@@ -156,7 +158,7 @@ The source is mounted into the container. Dependencies, the pnpm store and the a
 ## Roadmap
 
 - [x] Monorepo, tooling and Docker setup
-- [ ] `core`: timer state machine, settings, stats, JSON/CSV serializers
+- [x] `core`: timer state machine, settings, stats, JSON/CSV serializers
 - [ ] `storage`: schema, migrations, repositories
 - [ ] CLI commands: `start`, `stop`, `status`, `stats`, `export`, `import`, `config`
 - [ ] TUI: timer view, tags, interruptions, notifications, session recovery
