@@ -122,13 +122,25 @@ pnpm runs the project's scripts on Node 26.15 even if your default Node is older
 ```bash
 pnpm install
 pnpm dev               # run the TUI in watch mode
-pnpm test              # run all tests
+pnpm test              # run all tests: unit + e2e
 pnpm typecheck
 pnpm lint
 pnpm format            # format with Prettier
 pnpm build             # bundle apps/cli/dist/main.mjs
 
 pnpm --filter open-pomodoro start --version   # run the CLI once, without watch
+```
+
+### Tests
+
+Every feature is covered by both kinds of tests:
+
+- **Unit tests** (`*.test.ts`) sit next to the code in `packages/*` and `apps/cli/src`. TUI components are tested with ink-testing-library.
+- **End-to-end tests** (`apps/cli/e2e/*.e2e.test.ts`) build the real `pomo` binary and run it as a separate process with a temporary `POMO_DATA_DIR`, so they never touch your data.
+
+```bash
+pnpm --filter open-pomodoro test:unit
+pnpm --filter open-pomodoro test:e2e
 ```
 
 ### In Docker
