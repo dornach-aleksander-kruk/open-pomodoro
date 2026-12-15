@@ -87,16 +87,16 @@ pomo config set dailyGoal 12
 
 ## Tech stack
 
-| Layer         | Choice                                                                      |
-| ------------- | --------------------------------------------------------------------------- |
-| TUI           | [Ink](https://github.com/vadimdemedes/ink): React for the terminal          |
-| CLI           | commander                                                                   |
-| Runtime       | Node.js 26+ (ESM)                                                           |
-| Database      | SQLite via built-in `node:sqlite` + [Drizzle ORM](https://orm.drizzle.team) |
-| Notifications | node-notifier                                                               |
-| Validation    | zod                                                                         |
-| Tests         | Vitest + ink-testing-library                                                |
-| Tooling       | pnpm workspaces, tsdown, ESLint, Prettier, Docker                           |
+| Layer         | Choice                                                                             |
+| ------------- | ---------------------------------------------------------------------------------- |
+| TUI           | [Ink](https://github.com/vadimdemedes/ink): React for the terminal                 |
+| CLI           | commander                                                                          |
+| Runtime       | Node.js 26+ (ESM)                                                                  |
+| Database      | SQLite via built-in `node:sqlite` + [Drizzle ORM](https://orm.drizzle.team) 1.0 RC |
+| Notifications | node-notifier                                                                      |
+| Validation    | zod                                                                                |
+| Tests         | Vitest + ink-testing-library                                                       |
+| Tooling       | pnpm workspaces, tsdown, ESLint, Prettier, Docker                                  |
 
 ## Project layout
 
@@ -113,22 +113,37 @@ open-pomodoro/
 
 ## Development
 
-> These commands describe the planned setup. They don't work yet.
+Requirements: Node.js 26+ and pnpm 11, or just Docker.
 
-Requirements: Node.js 26+ and pnpm, or just Docker.
+pnpm runs the project's scripts on Node 26.15 even if your default Node is older: the `devEngines` field in `package.json` makes it download that version.
+
+### On your machine
 
 ```bash
 pnpm install
-pnpm dev                           # run the TUI in watch mode
-pnpm test
+pnpm dev               # run the TUI in watch mode
+pnpm test              # run all tests
+pnpm typecheck
+pnpm lint
+pnpm format            # format with Prettier
+pnpm build             # bundle apps/cli/dist/main.mjs
 
-docker compose run --rm dev        # run the TUI in a container
-docker compose run --rm test       # run the test suite in a container
+pnpm --filter open-pomodoro start --version   # run the CLI once, without watch
 ```
+
+### In Docker
+
+```bash
+docker compose run --rm dev      # run the TUI in watch mode
+docker compose run --rm test     # run the test suite
+docker compose run --rm check    # typecheck, lint and formatting
+```
+
+The source is mounted into the container. Dependencies, the pnpm store and the app's data live in Docker volumes, so they never mix with your local `node_modules`. Desktop notifications can't reach your desktop from inside a container, so check those with `pnpm dev` on your machine.
 
 ## Roadmap
 
-- [ ] Monorepo, tooling and Docker setup
+- [x] Monorepo, tooling and Docker setup
 - [ ] `core`: timer state machine, settings, stats, JSON/CSV serializers
 - [ ] `storage`: schema, migrations, repositories
 - [ ] CLI commands: `start`, `stop`, `status`, `stats`, `export`, `import`, `config`
