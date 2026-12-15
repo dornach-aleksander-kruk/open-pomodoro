@@ -1,2 +1,3 @@
 // Pure domain logic: timer state machine, settings, stats, import/export. No I/O.
+export * from "./session.js";
 export * from "./settings.js";
