@@ -1,5 +1,5 @@
 {
-  "name": "open-pomodoro",
+  "name": "open-pomodoro-monorepo",
   "version": "0.0.0",
   "private": true,
   "description": "A Pomodoro timer and logger for your terminal, written in TypeScript.",
@@ -27,7 +27,8 @@
     "globals": "^17.15.0",
     "prettier": "^3.10.3",
     "typescript": "~6.0.3",
-    "typescript-eslint": "^8.75.0"
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2"
   },
   "devEngines": {
     "runtime": {
