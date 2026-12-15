@@ -61,42 +61,42 @@ pomo config set dailyGoal 12
 
 ### TUI keys
 
-| Key       | Action                          |
-| --------- | ------------------------------- |
-| `space`   | start / pause                   |
-| `s`       | skip to the next phase          |
-| `x`       | abandon the current session     |
+| Key       | Action                                  |
+| --------- | --------------------------------------- |
+| `space`   | start / pause                           |
+| `s`       | skip to the next phase                  |
+| `x`       | abandon the current session             |
 | `i` / `e` | log an internal / external interruption |
-| `t`       | pick a tag                      |
-| `n`       | add a note                      |
-| `1`–`4`   | timer / stats / history / settings |
-| `?`       | help                            |
-| `q`       | quit                            |
+| `t`       | pick a tag                              |
+| `n`       | add a note                              |
+| `1`–`4`   | timer / stats / history / settings      |
+| `?`       | help                                    |
+| `q`       | quit                                    |
 
 ## Default settings
 
-| Setting                   | Default             |
-| ------------------------- | ------------------- |
-| Focus session             | 25 min              |
-| Short break               | 5 min               |
-| Long break                | 15 min              |
-| Long break every          | 4 focus sessions    |
-| Daily goal                | 16 focus sessions   |
-| Auto-start next session   | off                 |
-| Day starts at             | 04:00 (late-night work counts toward the previous day) |
+| Setting                 | Default                                                |
+| ----------------------- | ------------------------------------------------------ |
+| Focus session           | 25 min                                                 |
+| Short break             | 5 min                                                  |
+| Long break              | 15 min                                                 |
+| Long break every        | 4 focus sessions                                       |
+| Daily goal              | 16 focus sessions                                      |
+| Auto-start next session | off                                                    |
+| Day starts at           | 04:00 (late-night work counts toward the previous day) |
 
 ## Tech stack
 
-| Layer         | Choice |
-| ------------- | ------ |
-| TUI           | [Ink](https://github.com/vadimdemedes/ink): React for the terminal |
-| CLI           | commander |
-| Runtime       | Node.js 26+ (ESM) |
+| Layer         | Choice                                                                      |
+| ------------- | --------------------------------------------------------------------------- |
+| TUI           | [Ink](https://github.com/vadimdemedes/ink): React for the terminal          |
+| CLI           | commander                                                                   |
+| Runtime       | Node.js 26+ (ESM)                                                           |
 | Database      | SQLite via built-in `node:sqlite` + [Drizzle ORM](https://orm.drizzle.team) |
-| Notifications | node-notifier |
-| Validation    | zod |
-| Tests         | Vitest + ink-testing-library |
-| Tooling       | pnpm workspaces, tsdown, ESLint, Prettier, Docker |
+| Notifications | node-notifier                                                               |
+| Validation    | zod                                                                         |
+| Tests         | Vitest + ink-testing-library                                                |
+| Tooling       | pnpm workspaces, tsdown, ESLint, Prettier, Docker                           |
 
 ## Project layout
 
