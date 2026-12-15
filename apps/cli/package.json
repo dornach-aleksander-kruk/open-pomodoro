@@ -6,7 +6,7 @@
   "author": "Aleksander Kruk <aleksander.kruk@dornach.eu>",
   "type": "module",
   "bin": {
-    "pomo": "./dist/main.js"
+    "pomo": "./dist/main.mjs"
   },
   "files": [
     "dist"
@@ -17,19 +17,21 @@
   "scripts": {
     "dev": "tsx watch src/main.tsx",
     "start": "tsx src/main.tsx",
+    "build": "tsdown",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@open-pomodoro/core": "workspace:*",
-    "@open-pomodoro/storage": "workspace:*",
     "commander": "^15.1.0",
     "ink": "^8.0.0",
     "react": "^19.3.1"
   },
   "devDependencies": {
+    "@open-pomodoro/core": "workspace:*",
+    "@open-pomodoro/storage": "workspace:*",
     "@types/react": "^19.3.3",
     "ink-testing-library": "^4.0.0",
+    "tsdown": "^0.23.10",
     "tsx": "^4.23.16",
     "vitest": "^5.1.2"
   }
