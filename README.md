@@ -1,0 +1,142 @@
+<p align="center">
+  <img src="assets/logo.svg" alt="open-pomodoro logo" width="160" height="160">
+</p>
+
+<h1 align="center">open-pomodoro</h1>
+
+<p align="center">
+  A Pomodoro timer and logger for your terminal, written in TypeScript.<br>
+  Focus in 25-minute blocks, hit your daily goal, and see where your time went.
+</p>
+
+<p align="center">
+  <img alt="status: pre-alpha" src="https://img.shields.io/badge/status-pre--alpha-E5484D">
+  <img alt="license: MIT" src="https://img.shields.io/badge/license-MIT-2E9E50">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white">
+  <img alt="Node.js 26+" src="https://img.shields.io/badge/Node.js-26%2B-5FA04E?logo=nodedotjs&logoColor=white">
+  <img alt="Linux, macOS, Windows" src="https://img.shields.io/badge/platform-Linux%20%7C%20macOS%20%7C%20Windows-555">
+</p>
+
+---
+
+> **Status:** early development. The features below are the plan for the first release and are not built yet.
+
+## Features
+
+- **Runs anywhere Node runs.** Works on Linux, macOS, Windows, WSL and over SSH. It needs no GUI toolkit and no native addons.
+- **Full-screen TUI.** A big countdown, a progress bar and your daily goal, controlled from the keyboard.
+- **Scriptable CLI.** Use `pomo start`, `pomo status --json` or `pomo stats --week` from scripts and status bars such as polybar, waybar or tmux.
+- **Configurable timer.** Focus sessions default to 25 minutes, short breaks to 5 minutes and long breaks to 15 minutes. A long break comes after every 4 focus sessions. All of these can be changed.
+- **Daily goal.** The default goal is 16 focus sessions a day, and you can set your own. Only completed sessions count toward it.
+- **Tags.** Assign each session to a task or project, then filter your stats by tag.
+- **Notes and interruptions.** Add a note to a session, count internal and external interruptions, and mark a session as interrupted or abandoned.
+- **Notifications and sound.** You get a native desktop notification and a chime when a session or a break ends. If neither is available, the terminal bell rings instead.
+- **Stats.**
+  - Totals for today and for the week, with the daily goal shown on the chart
+  - GitHub-style heatmap
+  - Per-tag breakdown
+  - Goal streaks
+  - Completed vs. interrupted sessions
+- **History.** Edit or delete past sessions, or add one you forgot to log.
+- **Import and export.**
+  - JSON for a full backup and restore, either merged with your existing data or replacing it
+  - CSV export of sessions for spreadsheets
+- **Local-first.** All data stays in a single SQLite file on your machine.
+- **Never loses a session.** The timer is based on timestamps rather than ticks. If you close the terminal, reopen `pomo` and it picks up where you left off.
+
+## Usage (planned)
+
+```bash
+pomo                              # open the TUI
+
+pomo start --tag writing          # start a focus session
+pomo pause | resume | stop | skip
+pomo status --json                # current state, for status bars
+
+pomo stats --week                 # this week's sessions vs. your goal
+pomo export --json backup.json
+pomo import backup.json           # merge, or add --replace
+pomo config set dailyGoal 12
+```
+
+### TUI keys
+
+| Key       | Action                          |
+| --------- | ------------------------------- |
+| `space`   | start / pause                   |
+| `s`       | skip to the next phase          |
+| `x`       | abandon the current session     |
+| `i` / `e` | log an internal / external interruption |
+| `t`       | pick a tag                      |
+| `n`       | add a note                      |
+| `1`–`4`   | timer / stats / history / settings |
+| `?`       | help                            |
+| `q`       | quit                            |
+
+## Default settings
+
+| Setting                   | Default             |
+| ------------------------- | ------------------- |
+| Focus session             | 25 min              |
+| Short break               | 5 min               |
+| Long break                | 15 min              |
+| Long break every          | 4 focus sessions    |
+| Daily goal                | 16 focus sessions   |
+| Auto-start next session   | off                 |
+| Day starts at             | 04:00 (late-night work counts toward the previous day) |
+
+## Tech stack
+
+| Layer         | Choice |
+| ------------- | ------ |
+| TUI           | [Ink](https://github.com/vadimdemedes/ink): React for the terminal |
+| CLI           | commander |
+| Runtime       | Node.js 26+ (ESM) |
+| Database      | SQLite via built-in `node:sqlite` + [Drizzle ORM](https://orm.drizzle.team) |
+| Notifications | node-notifier |
+| Validation    | zod |
+| Tests         | Vitest + ink-testing-library |
+| Tooling       | pnpm workspaces, tsdown, ESLint, Prettier, Docker |
+
+## Project layout
+
+```
+open-pomodoro/
+├── packages/
+│   ├── core/       # pure domain: timer state machine, stats, import/export (no I/O)
+│   └── storage/    # Drizzle schema, migrations, repositories
+├── apps/
+│   └── cli/        # the `pomo` binary: Ink TUI + commands
+├── docker/         # dev image
+└── assets/         # logo
+```
+
+## Development
+
+> These commands describe the planned setup. They don't work yet.
+
+Requirements: Node.js 26+ and pnpm, or just Docker.
+
+```bash
+pnpm install
+pnpm dev                           # run the TUI in watch mode
+pnpm test
+
+docker compose run --rm dev        # run the TUI in a container
+docker compose run --rm test       # run the test suite in a container
+```
+
+## Roadmap
+
+- [ ] Monorepo, tooling and Docker setup
+- [ ] `core`: timer state machine, settings, stats, JSON/CSV serializers
+- [ ] `storage`: schema, migrations, repositories
+- [ ] CLI commands: `start`, `stop`, `status`, `stats`, `export`, `import`, `config`
+- [ ] TUI: timer view, tags, interruptions, notifications, session recovery
+- [ ] TUI: stats, history, settings
+- [ ] Publish to npm
+- [ ] Later: a background daemon, so the timer keeps running with the terminal closed
+
+## License
+
+[MIT](LICENSE) © 2026 Aleksander Kruk
