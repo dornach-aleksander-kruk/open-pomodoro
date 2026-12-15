@@ -12,5 +12,8 @@
   },
   "devDependencies": {
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "drizzle-orm": "1.0.0-rc.6"
   }
 }

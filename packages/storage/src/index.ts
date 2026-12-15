@@ -1,2 +1,2 @@
 // SQLite persistence: Drizzle schema, migrations and repositories.
-export {};
+export { createDatabase, type Database } from "./database.js";
