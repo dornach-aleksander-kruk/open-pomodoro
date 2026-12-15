@@ -4,17 +4,36 @@
   "private": true,
   "description": "A Pomodoro timer and logger for your terminal, written in TypeScript.",
   "license": "MIT",
-  "author": "Aleksander Kruk",
+  "author": "Aleksander Kruk <aleksander.kruk@dornach.eu>",
   "type": "module",
   "packageManager": "pnpm@11.9.0",
   "engines": {
     "node": ">=26.7"
   },
   "scripts": {
-    "dev": "pnpm --filter ./apps/desktop dev",
+    "dev": "pnpm --filter ./apps/cli dev",
     "build": "pnpm -r build",
     "test": "pnpm -r test",
-    "lint": "pnpm -r lint",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "typecheck": "pnpm -r typecheck"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "26.15.0",
+      "onFail": "download"
+    }
   }
 }
