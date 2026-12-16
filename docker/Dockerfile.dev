@@ -19,8 +19,9 @@ WORKDIR /app
 
 # Keep the pnpm store in its own volume, not in the bind-mounted source,
 # and never prompt: every compose service runs unattended installs.
+# pnpm 11 only reads confirm-modules-purge from the workspace or the environment.
 RUN pnpm config set --location=global store-dir /pnpm-store \
- && pnpm config set --location=global confirm-modules-purge false \
  && pnpm config set --location=global update-notifier false
+ENV pnpm_config_confirm_modules_purge=false
 
 ENV POMO_DATA_DIR=/data
