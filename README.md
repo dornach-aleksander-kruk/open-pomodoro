@@ -137,13 +137,27 @@ pnpm --filter open-pomodoro start --version   # run the CLI once, without watch
 
 Every feature is covered by both kinds of tests:
 
-- **Unit tests** (`*.test.ts`) sit next to the code in `packages/*` and `apps/cli/src`. TUI components are tested with ink-testing-library.
+- **Unit tests** (`*.test.ts`) sit next to the code in `packages/*` and `apps/cli/src`. TUI components are tested with ink-testing-library. `storage` tests run against in-memory SQLite and against real files, including two connections at once, the way the TUI and a CLI command share the database.
 - **End-to-end tests** (`apps/cli/e2e/*.e2e.test.ts`) build the real `pomo` binary and run it as a separate process with a temporary `POMO_DATA_DIR`, so they never touch your data.
 
 ```bash
 pnpm --filter open-pomodoro test:unit
 pnpm --filter open-pomodoro test:e2e
+pnpm --filter @open-pomodoro/core test:coverage      # fails below 100% lines, 95% branches
+pnpm --filter @open-pomodoro/storage test:coverage   # same thresholds
 ```
+
+### Database changes
+
+The schema lives in `packages/storage/src/schema.ts`. After changing it, generate a migration and commit it with the change:
+
+```bash
+pnpm --filter @open-pomodoro/storage db:generate --name <what-changed>
+```
+
+`pomo` applies pending migrations when it opens the database. A test fails if the schema and the migrations drift apart.
+
+Data is stored in `pomo.sqlite` in the platform's data folder (for example `~/.local/share/open-pomodoro` on Linux), or in `POMO_DATA_DIR` when it is set.
 
 ### In Docker
 
@@ -159,7 +173,7 @@ The source is mounted into the container. Dependencies, the pnpm store and the a
 
 - [x] Monorepo, tooling and Docker setup
 - [x] `core`: timer state machine, settings, stats, JSON/CSV serializers
-- [ ] `storage`: schema, migrations, repositories
+- [x] `storage`: schema, migrations, repositories
 - [ ] CLI commands: `start`, `stop`, `status`, `stats`, `export`, `import`, `config`
 - [ ] TUI: timer view, tags, interruptions, notifications, session recovery
 - [ ] TUI: stats, history, settings
