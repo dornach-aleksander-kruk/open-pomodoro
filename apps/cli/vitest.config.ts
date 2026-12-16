@@ -2,6 +2,16 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
+    // Day boundaries depend on local time; pin a zone with DST to test it.
+    env: { TZ: "Europe/Warsaw" },
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.{ts,tsx}"],
+      // Entry points only wire real I/O together; the e2e tests run them.
+      exclude: ["src/**/*.test.{ts,tsx}", "src/test-helpers.ts", "src/main.ts", "src/cli.tsx"],
+      reporter: ["text", "html"],
+      thresholds: { statements: 100, functions: 100, lines: 100, branches: 95 },
+    },
     projects: [
       {
         extends: true,
