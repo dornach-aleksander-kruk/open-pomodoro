@@ -7,13 +7,19 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "test": "vitest run --passWithNoTests",
-    "typecheck": "tsc --noEmit"
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "tsc --noEmit",
+    "db:generate": "drizzle-kit generate"
   },
   "devDependencies": {
+    "@vitest/coverage-v8": "^5.1.2",
+    "drizzle-kit": "1.0.0-rc.6",
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "drizzle-orm": "1.0.0-rc.6"
+    "@open-pomodoro/core": "workspace:*",
+    "drizzle-orm": "1.0.0-rc.6",
+    "env-paths": "^4.0.0"
   }
 }
