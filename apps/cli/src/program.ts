@@ -5,6 +5,7 @@ import {
   type ImportOptions,
   importCommand,
 } from "./commands/backup.js";
+import { registerConfigCommands } from "./commands/config.js";
 import { type StatsOptions, statsCommand } from "./commands/stats.js";
 import { statusCommand } from "./commands/status.js";
 import { registerTimerCommands } from "./commands/timer.js";
@@ -77,6 +78,8 @@ export function createProgram(io: ProgramIO): Command {
     .action(
       withContext((c, file: string, options: ImportOptions) => importCommand(c, file, options)),
     );
+
+  registerConfigCommands(program, withContext);
 
   program.hook("postAction", () => ctx?.store.close());
   return program;
