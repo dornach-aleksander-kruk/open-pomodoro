@@ -1,5 +1,5 @@
 pnpm-lock.yaml
 dist/
 coverage/
-drizzle/
+packages/storage/migrations/
 PLAN.md
