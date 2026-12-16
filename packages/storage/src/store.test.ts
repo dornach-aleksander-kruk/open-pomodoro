@@ -4,7 +4,8 @@ import { DEFAULT_SETTINGS, pauseSession, resumeSession, startSession } from "@op
 import { describe, expect, it } from "vitest";
 import { StorageError } from "./errors.js";
 import { DATABASE_FILE } from "./paths.js";
-import { openStore, type Store } from "./store.js";
+import { openDatabase } from "./database.js";
+import { createStore, openStore, type Store } from "./store.js";
 import { MINUTE, T0, useTempDirs } from "./test-helpers.js";
 
 const start = (id: string, now: number) =>
@@ -99,5 +100,16 @@ describe("openStore", () => {
     } finally {
       closeAll();
     }
+  });
+});
+
+describe("createStore", () => {
+  it("wraps an open database, in memory by default", () => {
+    const store = createStore(openDatabase(":memory:"));
+    expect(store.path).toBe(":memory:");
+    store.tags.insert({ id: "t1", name: "a", color: null, archived: false });
+    expect(store.tags.list()).toHaveLength(1);
+    store.close();
+    expect(() => store.tags.list()).toThrow();
   });
 });

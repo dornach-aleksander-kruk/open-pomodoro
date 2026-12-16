@@ -12,5 +12,5 @@ export { createMetaRepository, type MetaRepository } from "./meta.js";
 export { DATABASE_FILE, prepareDatabasePath, resolveDataDir } from "./paths.js";
 export { createSessionRepository, type SessionRepository } from "./sessions.js";
 export { createSettingsRepository, type SettingsRepository } from "./settings.js";
-export { openStore, type Store, type StoreOptions } from "./store.js";
+export { createStore, openStore, type Store, type StoreOptions } from "./store.js";
 export { createTagRepository, type TagRepository } from "./tags.js";

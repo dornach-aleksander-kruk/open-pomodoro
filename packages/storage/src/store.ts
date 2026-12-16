@@ -5,16 +5,8 @@ import { createSessionRepository } from "./sessions.js";
 import { createSettingsRepository } from "./settings.js";
 import { createTagRepository } from "./tags.js";
 
-export interface StoreOptions extends OpenOptions {
-  /** Defaults to `POMO_DATA_DIR` or the platform data folder. */
-  dataDir?: string;
-}
-
-/** The migrated database in the data folder, with all repositories. */
-export function openStore(options: StoreOptions = {}) {
-  const dataDir = options.dataDir ?? resolveDataDir();
-  const path = prepareDatabasePath(dataDir);
-  const db: Database = openDatabase(path, options);
+/** All repositories over one open database. */
+export function createStore(db: Database, path = ":memory:") {
   return {
     path,
     db,
@@ -26,4 +18,16 @@ export function openStore(options: StoreOptions = {}) {
   };
 }
 
-export type Store = ReturnType<typeof openStore>;
+export type Store = ReturnType<typeof createStore>;
+
+export interface StoreOptions extends OpenOptions {
+  /** Defaults to `POMO_DATA_DIR` or the platform data folder. */
+  dataDir?: string;
+}
+
+/** The migrated database in the data folder, with all repositories. */
+export function openStore(options: StoreOptions = {}): Store {
+  const dataDir = options.dataDir ?? resolveDataDir();
+  const path = prepareDatabasePath(dataDir);
+  return createStore(openDatabase(path, options), path);
+}
