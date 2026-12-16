@@ -1,16 +1,11 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
-import { createDataDir, runPomo } from "./run-pomo.js";
+import { describe, expect, it } from "vitest";
+import { useDataDirs } from "./helpers.js";
+import { runPomo } from "./run-pomo.js";
 
 describe("pomo status", () => {
-  const cleanups: (() => void)[] = [];
-  afterEach(() => cleanups.splice(0).forEach((fn) => fn()));
-  const dataDir = () => {
-    const dir = createDataDir();
-    cleanups.push(dir.cleanup);
-    return dir.path;
-  };
+  const dataDir = useDataDirs();
 
   it("creates the database on first run, using the migrations shipped in dist", async () => {
     const dir = join(dataDir(), "fresh");

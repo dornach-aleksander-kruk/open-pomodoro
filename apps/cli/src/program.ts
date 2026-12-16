@@ -1,5 +1,6 @@
 import { Command, CommanderError } from "commander";
 import { statusCommand } from "./commands/status.js";
+import { registerTimerCommands } from "./commands/timer.js";
 import type { Context } from "./context.js";
 import { isUserError } from "./errors.js";
 
@@ -28,6 +29,8 @@ export function createProgram(io: ProgramIO): Command {
     .configureOutput({ writeOut: io.writeOut, writeErr: io.writeErr })
     .exitOverride()
     .action(() => io.tui());
+
+  registerTimerCommands(program, withContext);
 
   program
     .command("status")
