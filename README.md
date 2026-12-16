@@ -44,22 +44,36 @@
 - **Local-first.** All data stays in a single SQLite file on your machine.
 - **Never loses a session.** The timer is based on timestamps rather than ticks. If you close the terminal, reopen `pomo` and it picks up where you left off.
 
-## Usage (planned)
+## Usage
 
 ```bash
-pomo                              # open the TUI
+pomo                              # open the TUI (coming soon)
 
-pomo start --tag writing          # start a focus session
+pomo start                        # start what's next: focus, or the break that's due
+pomo start --tag writing          # tag it; the tag is created if it's new
+pomo start --minutes 50           # one-off length
+pomo start --kind long            # focus, short or long
 pomo pause | resume
 pomo skip                         # end a break early
-pomo abandon                      # stop a focus session early
-pomo status --json                # current state, for status bars
+pomo abandon                      # stop a focus session early; it won't count
+pomo status                       # what's running and today's progress
+pomo status --json                # the same as JSON, for status bars and scripts
 
-pomo stats --week                 # this week's sessions vs. your goal
-pomo export --json backup.json
-pomo import backup.json           # merge, or add --replace
+pomo stats                        # today
+pomo stats --week                 # this week, day by day
+pomo stats --from 2026-03-01 --to 2026-03-31 --json
+
+pomo export backup.json           # full JSON backup (--csv or a .csv name for sessions as CSV)
+pomo export --csv                 # to stdout
+pomo import backup.json           # merge into your data, keeping your settings
+pomo import backup.json --replace # restore exactly the backup; asks first (or --yes)
+
+pomo config get                   # all settings
 pomo config set dailyGoal 12
+pomo config reset focusMinutes
 ```
+
+A session that ran out while nothing was open is completed at the moment it ran out, the next time any `pomo` command runs. Commands exit with code 1 and a short message on stderr when something can't be done.
 
 ### TUI keys
 
@@ -174,7 +188,7 @@ The source is mounted into the container. Dependencies, the pnpm store and the a
 - [x] Monorepo, tooling and Docker setup
 - [x] `core`: timer state machine, settings, stats, JSON/CSV serializers
 - [x] `storage`: schema, migrations, repositories
-- [ ] CLI commands: `start`, `stop`, `status`, `stats`, `export`, `import`, `config`
+- [x] CLI commands: `start`, `pause`, `resume`, `skip`, `abandon`, `status`, `stats`, `export`, `import`, `config`
 - [ ] TUI: timer view, tags, interruptions, notifications, session recovery
 - [ ] TUI: stats, history, settings
 - [ ] Publish to npm
