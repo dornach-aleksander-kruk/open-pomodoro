@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
-import { type SessionRow, sessions, tags } from "./schema.js";
+import { getTableConfig } from "drizzle-orm/sqlite-core";
+import { meta, type SessionRow, sessions, settings, tags } from "./schema.js";
 import { MINUTE, T0, useMemoryDatabase } from "./test-helpers.js";
 
 type NewSession = typeof sessions.$inferInsert;
@@ -160,4 +161,43 @@ describe("tags table", () => {
       "tags_name_not_empty",
     );
   });
+});
+
+describe("migrations", () => {
+  const memoryDb = useMemoryDatabase();
+
+  // Fails when the schema changed but `pnpm db:generate` wasn't run.
+  it.each([sessions, tags, settings, meta])(
+    "create every column, index and check of %#",
+    (table) => {
+      const config = getTableConfig(table);
+      const db = memoryDb();
+      const ddl = db.$client
+        .prepare("SELECT group_concat(sql, ';') AS ddl FROM sqlite_master WHERE tbl_name = ?")
+        .get(config.name) as { ddl: string };
+      const columns = db.$client
+        .prepare(`PRAGMA table_info(${config.name})`)
+        .all()
+        .map((c) => String(c.name));
+
+      expect(columns.sort()).toEqual(config.columns.map((c) => c.name).sort());
+      for (const idx of config.indexes) expect(ddl.ddl).toContain(`\`${idx.config.name}\``);
+      for (const chk of config.checks) expect(ddl.ddl).toContain(`"${chk.name}"`);
+
+      const foreignKeys = db.$client
+        .prepare(`PRAGMA foreign_key_list(${config.name})`)
+        .all()
+        .map(
+          (fk) =>
+            `${String(fk.from)}->${String(fk.table)}.${String(fk.to)} ${String(fk.on_delete)}`,
+        );
+      expect(foreignKeys).toEqual(
+        config.foreignKeys.map((fk) => {
+          const ref = fk.reference();
+          const target = getTableConfig(ref.foreignTable).name;
+          return `${ref.columns[0]?.name}->${target}.${ref.foreignColumns[0]?.name} ${fk.onDelete?.toUpperCase()}`;
+        }),
+      );
+    },
+  );
 });
