@@ -1,4 +1,10 @@
 import { Command, CommanderError } from "commander";
+import {
+  type ExportOptions,
+  exportCommand,
+  type ImportOptions,
+  importCommand,
+} from "./commands/backup.js";
 import { type StatsOptions, statsCommand } from "./commands/stats.js";
 import { statusCommand } from "./commands/status.js";
 import { registerTimerCommands } from "./commands/timer.js";
@@ -48,6 +54,29 @@ export function createProgram(io: ProgramIO): Command {
     .option("--to <date>", "last day, YYYY-MM-DD (default: today)")
     .option("--json", "print JSON")
     .action(withContext((c, options: StatsOptions) => statsCommand(c, options)));
+
+  program
+    .command("export")
+    .description("export a JSON backup or a CSV of sessions (to stdout without a file)")
+    .argument("[file]", "where to write; .csv means CSV")
+    .option("--json", "full backup: sessions, tags and settings (default)")
+    .option("--csv", "sessions as CSV, for spreadsheets")
+    .option("-f, --force", "overwrite the file if it exists")
+    .action(
+      withContext((c, file: string | undefined, options: ExportOptions) =>
+        exportCommand(c, file, options),
+      ),
+    );
+
+  program
+    .command("import")
+    .description("import a JSON backup, merging it with your data")
+    .argument("<file>", "a backup made with pomo export --json")
+    .option("--replace", "replace all your data with the backup instead of merging")
+    .option("-y, --yes", "don't ask before --replace")
+    .action(
+      withContext((c, file: string, options: ImportOptions) => importCommand(c, file, options)),
+    );
 
   program.hook("postAction", () => ctx?.store.close());
   return program;
