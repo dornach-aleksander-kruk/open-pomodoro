@@ -1,4 +1,5 @@
 import { Command, CommanderError } from "commander";
+import { type StatsOptions, statsCommand } from "./commands/stats.js";
 import { statusCommand } from "./commands/status.js";
 import { registerTimerCommands } from "./commands/timer.js";
 import type { Context } from "./context.js";
@@ -37,6 +38,16 @@ export function createProgram(io: ProgramIO): Command {
     .description("show the current session and today's progress")
     .option("--json", "print JSON, for scripts and status bars")
     .action(withContext((c, options: { json?: boolean }) => statusCommand(c, options)));
+
+  program
+    .command("stats")
+    .description("show completed sessions, focus time and streaks (today by default)")
+    .option("--today", "today")
+    .option("--week", "this week")
+    .option("--from <date>", "first day, YYYY-MM-DD")
+    .option("--to <date>", "last day, YYYY-MM-DD (default: today)")
+    .option("--json", "print JSON")
+    .action(withContext((c, options: StatsOptions) => statsCommand(c, options)));
 
   program.hook("postAction", () => ctx?.store.close());
   return program;
