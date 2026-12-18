@@ -2,19 +2,15 @@ import {
   addDays,
   type DayKey,
   dayKeyOf,
-  dayRange,
   type DaySummary,
-  goalStreak,
   isDayKey,
-  summarizeDays,
-  summarizeRange,
-  summarizeTags,
   weekdayOf,
   weekStartOf,
 } from "@open-pomodoro/core";
 import type { Context } from "../context.js";
 import { CliError } from "../errors.js";
-import { formatMinutes } from "../format.js";
+import { formatMinutes, formatPercent, WEEKDAYS } from "../format.js";
+import { collectStats, currentStreak } from "../stats.js";
 import { refreshActive } from "../timer.js";
 
 export interface StatsOptions {
@@ -44,29 +40,14 @@ function resolveRange(options: StatsOptions, today: DayKey, weekStartsOn: number
   return { from: options.from, to };
 }
 
-const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-const percent = (rate: number) => `${Math.round(rate * 100)}%`;
-
 export function statsCommand(ctx: Context, options: StatsOptions): void {
   refreshActive(ctx);
   const settings = ctx.store.settings.load();
   const today = dayKeyOf(ctx.now(), settings.dayStartsAt);
   const { from, to } = resolveRange(options, today, settings.weekStartsOn);
 
-  const start = dayRange(from, settings.dayStartsAt).start;
-  const end = dayRange(to, settings.dayStartsAt).end;
-  const sessions = ctx.store.sessions.listBetween(start, end);
-  const days = summarizeDays(sessions, { from, to }, settings);
-  const summary = summarizeRange(days);
-  const tagNames = new Map(
-    ctx.store.tags.list({ includeArchived: true }).map((t) => [t.id, t.name]),
-  );
-  const tags = summarizeTags(sessions).map((t) => ({
-    tag: t.tagId === null ? null : (tagNames.get(t.tagId) ?? null),
-    completedFocus: t.completedFocus,
-    focusMs: t.focusMs,
-  }));
-  const streak = goalStreak(ctx.store.sessions.listAll(), today, settings);
+  const { days, summary, tags } = collectStats(ctx, { from, to });
+  const streak = currentStreak(ctx);
 
   if (options.json) {
     ctx.print(
@@ -87,7 +68,9 @@ export function statsCommand(ctx: Context, options: StatsOptions): void {
   const attempted = summary.completedFocus + summary.abandonedFocus;
   lines.push(
     `Focus sessions: ${summary.completedFocus} completed, ${summary.abandonedFocus} abandoned` +
-      (summary.completionRate === null ? "" : ` (${percent(summary.completionRate)} completed)`),
+      (summary.completionRate === null
+        ? ""
+        : ` (${formatPercent(summary.completionRate)} completed)`),
     `Focus time: ${formatMinutes(summary.focusMs)} · breaks: ${formatMinutes(summary.breakMs)}`,
   );
   if (days.length === 1) {

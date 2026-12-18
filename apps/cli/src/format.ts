@@ -34,3 +34,10 @@ export function formatTime(timestamp: number): string {
   const date = new Date(timestamp);
   return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
+
+/** Short weekday names by number, 0 = Sunday. */
+export const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
+
+export function formatPercent(rate: number): string {
+  return `${Math.round(rate * 100)}%`;
+}
