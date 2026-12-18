@@ -39,9 +39,10 @@ describe("runCli", () => {
   });
 
   it("opens the TUI with no command", async () => {
-    const { io: cli } = io();
+    const ctx = testContext();
+    const { io: cli } = io({ context: () => ctx });
     expect(await runCli([], cli)).toBe(0);
-    expect(cli.tui).toHaveBeenCalledOnce();
+    expect(cli.tui).toHaveBeenCalledExactlyOnceWith(ctx);
   });
 
   it("fails on an unknown command", async () => {

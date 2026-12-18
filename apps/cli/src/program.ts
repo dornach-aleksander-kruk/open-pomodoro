@@ -16,7 +16,7 @@ export interface ProgramIO {
   /** Opens the data store; called only by commands that need it, so --help never creates a database. */
   context: () => Context;
   /** Runs the TUI (pomo with no command). */
-  tui: () => void | Promise<void>;
+  tui: (ctx: Context) => void | Promise<void>;
   writeOut: (text: string) => void;
   writeErr: (text: string) => void;
   version: string;
@@ -36,7 +36,7 @@ export function createProgram(io: ProgramIO): Command {
     .version(io.version)
     .configureOutput({ writeOut: io.writeOut, writeErr: io.writeErr })
     .exitOverride()
-    .action(() => io.tui());
+    .action(withContext((c) => io.tui(c)));
 
   registerTimerCommands(program, withContext);
 

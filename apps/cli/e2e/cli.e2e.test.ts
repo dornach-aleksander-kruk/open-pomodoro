@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { useDataDirs } from "./helpers.js";
 import { runPomo } from "./run-pomo.js";
 
 const { version } = JSON.parse(
@@ -9,6 +10,8 @@ const { version } = JSON.parse(
 };
 
 describe("pomo binary", () => {
+  const dataDir = useDataDirs();
+
   it("prints the package version with --version", async () => {
     const result = await runPomo(["--version"]);
     expect(result.code).toBe(0);
@@ -28,9 +31,10 @@ describe("pomo binary", () => {
     expect(result.stderr).toContain("error");
   });
 
-  it("renders the TUI when run without arguments", async () => {
-    const result = await runPomo([]);
-    expect(result.code).toBe(0);
-    expect(result.stdout).toContain("open-pomodoro");
+  it("explains that the TUI needs a terminal when there isn't one", async () => {
+    const result = await runPomo([], { dataDir: dataDir() });
+    expect(result.code).toBe(1);
+    expect(result.stdout).toBe("");
+    expect(result.stderr).toContain("The timer needs a terminal");
   });
 });
