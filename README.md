@@ -19,7 +19,7 @@
 
 ---
 
-> **Status:** early development. The features below are the plan for the first release and are not built yet.
+> **Status:** early development. The timer, the CLI commands and import/export work. The stats, history and settings views in the TUI are still to come.
 
 ## Features
 
@@ -47,7 +47,7 @@
 ## Usage
 
 ```bash
-pomo                              # open the TUI (coming soon)
+pomo                              # open the TUI
 
 pomo start                        # start what's next: focus, or the break that's due
 pomo start --tag writing          # tag it; the tag is created if it's new
@@ -79,15 +79,18 @@ A session that ran out while nothing was open is completed at the moment it ran 
 
 | Key       | Action                                  |
 | --------- | --------------------------------------- |
-| `space`   | start / pause                           |
-| `s`       | skip the current break                  |
-| `x`       | abandon the current session             |
+| `space`   | start / pause / resume                  |
+| `s`       | skip the break, running or due          |
+| `x`       | abandon the focus session (asks first)  |
 | `i` / `e` | log an internal / external interruption |
-| `t`       | pick a tag                              |
-| `n`       | add a note                              |
-| `1`–`4`   | timer / stats / history / settings      |
+| `t`       | pick, create, rename or archive a tag   |
+| `n`       | note for the current or last focus      |
 | `?`       | help                                    |
 | `q`       | quit                                    |
+
+Quitting doesn't stop a running session: it keeps counting, and `pomo` picks it up when you open it again. Only an open TUI can alert you, though. The TUI reads the database every second, so `pomo pause` in another terminal shows up in it right away.
+
+When a session ends you get a desktop notification and a chime. Turn them off with `pomo config set notifications off` and `pomo config set sound off`. If no sound player is found, and always over SSH, the terminal bell rings instead of the chime. To start the next session by itself, set `autoStartBreaks` or `autoStartFocus` to `on`. A session that ended more than a minute ago, for example while the laptop was asleep, is only mentioned on screen.
 
 ## Default settings
 
@@ -152,7 +155,7 @@ pnpm --filter open-pomodoro start --version   # run the CLI once, without watch
 Every feature is covered by both kinds of tests:
 
 - **Unit tests** (`*.test.ts`) sit next to the code in `packages/*` and `apps/cli/src`. TUI components are tested with ink-testing-library. `storage` tests run against in-memory SQLite and against real files, including two connections at once, the way the TUI and a CLI command share the database.
-- **End-to-end tests** (`apps/cli/e2e/*.e2e.test.ts`) build the real `pomo` binary and run it as a separate process with a temporary `POMO_DATA_DIR`, so they never touch your data.
+- **End-to-end tests** (`apps/cli/e2e/*.e2e.test.ts`) build the real `pomo` binary and run it as a separate process with a temporary `POMO_DATA_DIR`, so they never touch your data. The TUI runs in a real pseudo-terminal, made with the `script` command; those tests are skipped on Windows.
 
 ```bash
 pnpm --filter open-pomodoro test:unit
@@ -189,7 +192,7 @@ The source is mounted into the container. Dependencies, the pnpm store and the a
 - [x] `core`: timer state machine, settings, stats, JSON/CSV serializers
 - [x] `storage`: schema, migrations, repositories
 - [x] CLI commands: `start`, `pause`, `resume`, `skip`, `abandon`, `status`, `stats`, `export`, `import`, `config`
-- [ ] TUI: timer view, tags, interruptions, notifications, session recovery
+- [x] TUI: timer view, tags, interruptions, notifications, session recovery
 - [ ] TUI: stats, history, settings
 - [ ] Publish to npm
 - [ ] Later: a background daemon, so the timer keeps running with the terminal closed
