@@ -19,7 +19,7 @@
 
 ---
 
-> **Status:** early development. The timer, the CLI commands and import/export work. The stats, history and settings views in the TUI are still to come.
+> **Status:** early development. The TUI and the CLI commands work, but the package is not on npm yet.
 
 ## Features
 
@@ -37,7 +37,7 @@
   - Per-tag breakdown
   - Goal streaks
   - Completed vs. abandoned focus sessions
-- **History.** Edit or delete past sessions, or add one you forgot to log.
+- **History.** Change the tag or note of past sessions, delete them, or add one you forgot to time.
 - **Import and export.**
   - JSON for a full backup and restore, either merged with your existing data or replacing it
   - CSV export of sessions for spreadsheets
@@ -77,6 +77,10 @@ A session that ran out while nothing was open is completed at the moment it ran 
 
 ### TUI keys
 
+`1`–`4` switch between the timer, stats, history and settings. The timer keeps running and alerts you in every view. `?` shows the keys of the current view and `q` quits.
+
+**Timer**
+
 | Key       | Action                                  |
 | --------- | --------------------------------------- |
 | `space`   | start / pause / resume                  |
@@ -85,8 +89,34 @@ A session that ran out while nothing was open is completed at the moment it ran 
 | `i` / `e` | log an internal / external interruption |
 | `t`       | pick, create, rename or archive a tag   |
 | `n`       | note for the current or last focus      |
-| `?`       | help                                    |
-| `q`       | quit                                    |
+
+**Stats**: today, goal streak, a week with the daily goal marked, its tags, and a heatmap of as many weeks as fit (a full block is a day with the goal met).
+
+| Key     | Action                |
+| ------- | --------------------- |
+| `←` `→` | earlier or later week |
+
+**History**: one day at a time.
+
+| Key                | Action                                    |
+| ------------------ | ----------------------------------------- |
+| `←` `→`            | earlier or later day                      |
+| `page up` / `down` | a week earlier or later                   |
+| `↑` `↓`            | choose a session                          |
+| `a`                | add a completed focus session             |
+| `t` / `n`          | change the tag or note of a focus session |
+| `d`                | delete the session (asks first)           |
+
+Times and statuses of logged sessions can't be edited: delete the session and add it again. An added session can't overlap another one or end in the future.
+
+**Settings**
+
+| Key     | Action                             |
+| ------- | ---------------------------------- |
+| `↑` `↓` | choose a setting                   |
+| `←` `→` | change it by one step              |
+| `enter` | type a value, or switch on and off |
+| `r`     | back to the default                |
 
 Quitting doesn't stop a running session: it keeps counting, and `pomo` picks it up when you open it again. Only an open TUI can alert you, though. The TUI reads the database every second, so `pomo pause` in another terminal shows up in it right away.
 
@@ -193,7 +223,7 @@ The source is mounted into the container. Dependencies, the pnpm store and the a
 - [x] `storage`: schema, migrations, repositories
 - [x] CLI commands: `start`, `pause`, `resume`, `skip`, `abandon`, `status`, `stats`, `export`, `import`, `config`
 - [x] TUI: timer view, tags, interruptions, notifications, session recovery
-- [ ] TUI: stats, history, settings
+- [x] TUI: stats, history, settings
 - [ ] Publish to npm
 - [ ] Later: a background daemon, so the timer keeps running with the terminal closed
 
