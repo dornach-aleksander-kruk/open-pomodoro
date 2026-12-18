@@ -28,3 +28,9 @@ export function formatMinutes(ms: number): string {
   const minutes = total % 60;
   return hours > 0 ? `${hours}h ${pad(minutes)}m` : `${minutes}m`;
 }
+
+/** A local time of day as "09:05". */
+export function formatTime(timestamp: number): string {
+  const date = new Date(timestamp);
+  return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}

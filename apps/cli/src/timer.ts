@@ -1,9 +1,11 @@
 import {
   abandonSession,
+  addInterruption,
   dayKeyOf,
   dayRange,
   dueAt,
   elapsedMs,
+  type InterruptionKind,
   planNext,
   parseTagName,
   pauseSession,
@@ -12,6 +14,8 @@ import {
   type Session,
   type SessionKind,
   type Settings,
+  setNote,
+  setTag,
   settle,
   skipBreak,
   startSession,
@@ -48,6 +52,8 @@ export interface StartOptions {
   minutes?: number;
   /** A tag name; a new tag is created if there's none by that name. */
   tag?: string;
+  /** An existing tag, instead of `tag`. */
+  tagId?: string | null;
 }
 
 export interface Started {
@@ -56,7 +62,8 @@ export interface Started {
   createdTag: boolean;
 }
 
-function findOrCreateTag(ctx: Context, name: string): { tag: Tag; created: boolean } {
+/** Finds a tag as typed by the user, or creates it. */
+export function findOrCreateTag(ctx: Context, name: string): { tag: Tag; created: boolean } {
   const parsed = parseTagName(name);
   if (!parsed.ok) throw new CliError(parsed.error);
   const existing = ctx.store.tags.findByName(parsed.value);
@@ -98,7 +105,7 @@ export function startTimer(ctx: Context, options: StartOptions = {}): Started {
     kind,
     now: ctx.now(),
     settings,
-    tagId: tagged?.tag.id ?? null,
+    tagId: tagged?.tag.id ?? options.tagId ?? null,
     ...(options.minutes === undefined ? {} : { plannedMs: options.minutes * MINUTE }),
   });
   ctx.store.sessions.insert(session);
@@ -130,6 +137,42 @@ export function changeTimer(ctx: Context, action: TimerAction): Session {
   return next;
 }
 
+/** Edits a session by id, whether it's still active or has finished in the meantime. */
+function editSession(ctx: Context, id: string, edit: (session: Session) => Session): Session {
+  refreshActive(ctx);
+  const session = ctx.store.sessions.findById(id);
+  if (!session) throw new CliError("That session no longer exists");
+  const next = edit(session);
+  ctx.store.sessions.update(next);
+  return next;
+}
+
+/** Logs an interruption of the active focus session. */
+export function logInterruption(ctx: Context, kind: InterruptionKind): Session {
+  const active = refreshActive(ctx);
+  if (!active) throw new CliError("No focus session is running");
+  const next = addInterruption(active, kind);
+  ctx.store.sessions.update(next);
+  return next;
+}
+
+/** Sets a session's note; empty text removes it. */
+export function noteSession(ctx: Context, id: string, note: string): Session {
+  return editSession(ctx, id, (session) => setNote(session, note));
+}
+
+export function tagSession(ctx: Context, id: string, tagId: string | null): Session {
+  return editSession(ctx, id, (session) => setTag(session, tagId));
+}
+
+/** Passes on a break that's due without starting it; it's logged as skipped. */
+export function skipDueBreak(ctx: Context): Session {
+  const { state, next } = getStatus(ctx);
+  if (state !== "idle" || next.kind === "focus") throw new CliError("There's no break to skip");
+  startTimer(ctx, { kind: next.kind });
+  return changeTimer(ctx, "skip");
+}
+
 /** Today's sessions, where today starts at `dayStartsAt`. */
 export function todaysSessions(ctx: Context, settings: Settings): Session[] {
   const today = dayKeyOf(ctx.now(), settings.dayStartsAt);
@@ -148,8 +191,10 @@ export interface Status {
     startedAt: number;
     /** When it ends if not paused again; null while paused. */
     endsAt: number | null;
+    tagId: string | null;
     tag: string | null;
     note: string | null;
+    interruptions: { internal: number; external: number };
   } | null;
   today: { day: string; completedFocus: number; goal: number };
   next: { kind: SessionKind; untilLongBreak: number };
@@ -177,11 +222,37 @@ export function getStatus(ctx: Context): Status {
           remainingMs: remainingMs(active, now),
           startedAt: active.startedAt,
           endsAt: active.status === "running" ? dueAt(active) : null,
+          tagId: active.tagId,
           tag: active.tagId === null ? null : (ctx.store.tags.findById(active.tagId)?.name ?? null),
           note: active.note,
+          interruptions: {
+            internal: active.interruptionsInternal,
+            external: active.interruptionsExternal,
+          },
         }
       : null,
     today: { day: today, completedFocus, goal: settings.dailyGoal },
     next: { kind: plan.nextKind, untilLongBreak: plan.untilLongBreak },
   };
+}
+
+export interface Poll {
+  status: Status;
+  /** The watched session, if it ran out since the last poll. */
+  finished?: Session;
+}
+
+/**
+ * The current status, plus whether the session seen in the last poll has run
+ * out. Goes by id, because another process (a status bar running `pomo status`)
+ * may have completed the session first. Without a previous id it watches
+ * whatever the database says is active, so a session that ran out while
+ * nothing was open is reported too.
+ */
+export function pollTimer(ctx: Context, previousId: string | null): Poll {
+  const watched = previousId ?? ctx.store.sessions.findActive()?.id;
+  const status = getStatus(ctx);
+  if (watched === undefined || status.session?.id === watched) return { status };
+  const session = ctx.store.sessions.findById(watched);
+  return session?.status === "completed" ? { status, finished: session } : { status };
 }

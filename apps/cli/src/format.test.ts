@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatClock, formatMinutes, kindLabel } from "./format.js";
+import { formatClock, formatMinutes, formatTime, kindLabel } from "./format.js";
 
 describe("formatClock", () => {
   it.each([
@@ -34,5 +34,11 @@ describe("kindLabel", () => {
       "Short break",
       "Long break",
     ]);
+  });
+});
+
+describe("formatTime", () => {
+  it("formats a local time of day", () => {
+    expect(formatTime(new Date(2026, 2, 10, 9, 5).getTime())).toBe("09:05");
   });
 });
