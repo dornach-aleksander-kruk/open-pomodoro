@@ -41,12 +41,13 @@ function rowLabel(row: TagRow): string {
 export interface TagPickerProps {
   model: TimerModel;
   currentId: string | null;
-  /** The session to tag; null tags only the next one. */
-  sessionId: string | null;
+  title: string;
+  onPick: (tag: Tag | null) => void;
+  onCreate: (name: string) => void;
   onClose: () => void;
 }
 
-export function TagPicker({ model, currentId, sessionId, onClose }: TagPickerProps) {
+export function TagPicker({ model, currentId, title, onPick, onCreate, onClose }: TagPickerProps) {
   const [showArchived, setShowArchived] = useState(false);
   const [renaming, setRenaming] = useState<Tag | null>(null);
   const [index, setIndex] = useState(() =>
@@ -78,8 +79,8 @@ export function TagPicker({ model, currentId, sessionId, onClose }: TagPickerPro
     else if (key.downArrow) setIndex(Math.min(rows.length - 1, selected + 1));
     else if (key.tab) setShowArchived(!showArchived);
     else if (key.return && row) {
-      if (row.type === "create") model.createTag(row.name, sessionId);
-      else model.pickTag(row.type === "tag" ? row.tag : null, sessionId);
+      if (row.type === "create") onCreate(row.name);
+      else onPick(row.type === "tag" ? row.tag : null);
       onClose();
     } else if (key.ctrl && row?.type === "tag") {
       if (input === "r") {
@@ -102,9 +103,7 @@ export function TagPicker({ model, currentId, sessionId, onClose }: TagPickerPro
   const [from, to] = visibleRange(selected, rows.length, VISIBLE_ROWS);
   return (
     <Box flexDirection="column">
-      <Text bold>
-        {sessionId === null ? "Tag for the next focus session" : "Tag for this session"}
-      </Text>
+      <Text bold>{title}</Text>
       <Text>
         <Text dimColor>Find or create: </Text>
         <TextField value={value} />

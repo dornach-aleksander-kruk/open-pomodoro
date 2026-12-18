@@ -8,7 +8,13 @@ export default defineConfig({
       provider: "v8",
       include: ["src/**/*.{ts,tsx}"],
       // Entry points only wire real I/O together; the e2e tests run them.
-      exclude: ["src/**/*.test.{ts,tsx}", "src/test-helpers.ts", "src/main.ts", "src/cli.tsx"],
+      exclude: [
+        "src/**/*.test.{ts,tsx}",
+        "src/test-helpers.ts",
+        "src/tui/test-app.tsx",
+        "src/main.ts",
+        "src/cli.tsx",
+      ],
       reporter: ["text", "html"],
       thresholds: { statements: 100, functions: 100, lines: 100, branches: 95 },
     },

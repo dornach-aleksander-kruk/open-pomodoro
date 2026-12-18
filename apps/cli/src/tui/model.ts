@@ -52,7 +52,8 @@ function autoStarts(kind: SessionKind, settings: Settings): boolean {
  * read again every second, so changes made by `pomo` in another terminal show up.
  */
 export class TimerModel {
-  #ctx: Context;
+  /** For views that read more than the snapshot holds. */
+  readonly ctx: Context;
   #alert: Alert;
   #watchedId: string | null = null;
   #nextTagId: string | null;
@@ -61,7 +62,7 @@ export class TimerModel {
   #listeners = new Set<() => void>();
 
   constructor(ctx: Context, alert: Alert) {
-    this.#ctx = ctx;
+    this.ctx = ctx;
     this.#alert = alert;
     const focus = todaysSessions(ctx, ctx.store.settings.load()).filter((s) => s.kind === "focus");
     this.#nextTagId = focus.at(-1)?.tagId ?? null;
@@ -104,33 +105,33 @@ export class TimerModel {
 
   /** Starts the next session, or pauses or resumes the current one. */
   toggle(): void {
-    this.#do(() => {
-      const { state, next } = getStatus(this.#ctx);
+    this.act(() => {
+      const { state, next } = getStatus(this.ctx);
       // It ran out just now; let the poll announce it instead of starting the next one.
       if (state === "idle" && this.#watchedId !== null) return;
       if (state === "idle") this.#startNext(next.kind);
-      else changeTimer(this.#ctx, state === "running" ? "pause" : "resume");
+      else changeTimer(this.ctx, state === "running" ? "pause" : "resume");
     });
   }
 
   skip(): void {
-    this.#do(() => {
-      const { state } = getStatus(this.#ctx);
-      const { kind } = state === "idle" ? skipDueBreak(this.#ctx) : changeTimer(this.#ctx, "skip");
+    this.act(() => {
+      const { state } = getStatus(this.ctx);
+      const { kind } = state === "idle" ? skipDueBreak(this.ctx) : changeTimer(this.ctx, "skip");
       return `${kindLabel(kind)} skipped`;
     });
   }
 
   abandon(): void {
-    this.#do(() => {
-      const { kind } = changeTimer(this.#ctx, "abandon");
+    this.act(() => {
+      const { kind } = changeTimer(this.ctx, "abandon");
       return `${kindLabel(kind)} abandoned. It doesn't count toward today's goal.`;
     });
   }
 
   interrupt(kind: InterruptionKind): void {
-    this.#do(() => {
-      logInterruption(this.#ctx, kind);
+    this.act(() => {
+      logInterruption(this.ctx, kind);
       return `${kind === "internal" ? "Internal" : "External"} interruption logged`;
     });
   }
@@ -138,24 +139,27 @@ export class TimerModel {
   /** The running focus session or, between them, today's last one. */
   noteTarget(): Session | undefined {
     const running = this.tagTarget();
-    if (running !== null) return this.#ctx.store.sessions.findById(running);
-    return todaysSessions(this.#ctx, this.#snapshot.settings)
+    if (running !== null) return this.ctx.store.sessions.findById(running);
+    return todaysSessions(this.ctx, this.#snapshot.settings)
       .filter((s) => s.kind === "focus")
       .at(-1);
   }
 
   setNote(sessionId: string, note: string): void {
-    this.#do(() => (noteSession(this.#ctx, sessionId, note).note ? "Note saved" : "Note removed"));
+    this.act(() => (noteSession(this.ctx, sessionId, note).note ? "Note saved" : "Note removed"));
+  }
+
+  /** Stops an action with a message for the user. */
+  fail(text: string): never {
+    throw new CliError(text);
   }
 
   showError(text: string): void {
-    this.#do(() => {
-      throw new CliError(text);
-    });
+    this.act(() => this.fail(text));
   }
 
   tags(includeArchived = false): Tag[] {
-    return this.#ctx.store.tags.list({ includeArchived });
+    return this.ctx.store.tags.list({ includeArchived });
   }
 
   /** The focus session a tag picked now belongs to; null when it's for the next one. */
@@ -166,39 +170,39 @@ export class TimerModel {
 
   /** Tags the given session and the focus sessions after it. An archived tag is restored. */
   pickTag(tag: Tag | null, sessionId: string | null): void {
-    this.#do(() => {
-      if (tag?.archived) this.#ctx.store.tags.update({ ...tag, archived: false });
-      if (sessionId !== null) tagSession(this.#ctx, sessionId, tag?.id ?? null);
+    this.act(() => {
+      if (tag?.archived) this.ctx.store.tags.update({ ...tag, archived: false });
+      if (sessionId !== null) tagSession(this.ctx, sessionId, tag?.id ?? null);
       this.#nextTagId = tag?.id ?? null;
     });
   }
 
   createTag(name: string, sessionId: string | null): void {
-    this.#do(() => {
-      const { tag } = findOrCreateTag(this.#ctx, name);
+    this.act(() => {
+      const { tag } = findOrCreateTag(this.ctx, name);
       this.pickTag(tag, sessionId);
     });
   }
 
   renameTag(tag: Tag, name: string): void {
-    this.#do(() => {
+    this.act(() => {
       const parsed = parseTagName(name);
       if (!parsed.ok) throw new CliError(parsed.error);
-      this.#ctx.store.tags.update({ ...tag, name: parsed.value });
+      this.ctx.store.tags.update({ ...tag, name: parsed.value });
       return `Renamed ${tag.name} to ${parsed.value}`;
     });
   }
 
   /** Archives a tag, or restores an archived one. */
   toggleArchived(tag: Tag): void {
-    this.#do(() => {
-      this.#ctx.store.tags.update({ ...tag, archived: !tag.archived });
+    this.act(() => {
+      this.ctx.store.tags.update({ ...tag, archived: !tag.archived });
       return `${tag.name} ${tag.archived ? "restored" : "archived"}`;
     });
   }
 
   /** Runs an action; a problem the user can fix becomes a notice instead of a crash. */
-  #do(action: () => string | void): void {
+  act(action: () => string | void): void {
     this.#notice = null;
     try {
       const text = action();
@@ -211,18 +215,18 @@ export class TimerModel {
   }
 
   #startNext(kind: SessionKind): void {
-    startTimer(this.#ctx, { kind, tagId: kind === "focus" ? (this.#nextTag()?.id ?? null) : null });
+    startTimer(this.ctx, { kind, tagId: kind === "focus" ? (this.#nextTag()?.id ?? null) : null });
   }
 
   #nextTag(): Tag | null {
     const tag =
-      this.#nextTagId === null ? undefined : this.#ctx.store.tags.findById(this.#nextTagId);
+      this.#nextTagId === null ? undefined : this.ctx.store.tags.findById(this.#nextTagId);
     return tag && !tag.archived ? tag : null;
   }
 
   #read(): Snapshot {
-    const { status: polled, finished } = pollTimer(this.#ctx, this.#watchedId);
-    const settings = this.#ctx.store.settings.load();
+    const { status: polled, finished } = pollTimer(this.ctx, this.#watchedId);
+    const settings = this.ctx.store.settings.load();
     const status = finished ? this.#onFinished(finished, polled, settings) : polled;
 
     const { session } = status;
@@ -230,7 +234,7 @@ export class TimerModel {
     if (session?.kind === "focus") this.#nextTagId = session.tagId;
     const tag =
       session?.kind === "focus" && session.tagId !== null
-        ? (this.#ctx.store.tags.findById(session.tagId) ?? null)
+        ? (this.ctx.store.tags.findById(session.tagId) ?? null)
         : this.#nextTag();
     return { status, settings, notice: this.#notice, tag };
   }
@@ -239,7 +243,7 @@ export class TimerModel {
   #onFinished(finished: Session, status: Status, settings: Settings): Status {
     const endedAt = finished.endedAt as number;
     const { completedFocus, goal } = status.today;
-    if (this.#ctx.now() - endedAt > FRESH_MS) {
+    if (this.ctx.now() - endedAt > FRESH_MS) {
       const text = `${kindLabel(finished.kind)} ended at ${formatTime(endedAt)}, while you were away`;
       this.#notice = { text, tone: "info" };
       return status;
@@ -260,6 +264,6 @@ export class TimerModel {
       // Another pomo got there first; show its session.
       if (!isUserError(error)) throw error;
     }
-    return getStatus(this.#ctx);
+    return getStatus(this.ctx);
   }
 }

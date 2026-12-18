@@ -3,24 +3,26 @@ import { cleanup, render } from "ink-testing-library";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { finished, MINUTE, T0, type TestContext, useTestContext } from "../test-helpers.js";
 import { getStatus, startTimer } from "../timer.js";
-import { App, keyHints } from "./app.js";
+import { keyHints } from "./timer-screen.js";
 import { TimerModel } from "./model.js";
 import { tagRows, visibleRange } from "./tag-picker.js";
+import {
+  BACKSPACE,
+  ctrl,
+  DELETE,
+  DOWN,
+  END,
+  ENTER,
+  ESC,
+  HOME,
+  LEFT,
+  open,
+  RIGHT,
+  TAB,
+  UP,
+} from "./test-app.js";
 import { insertText, textValue } from "./text-input.js";
 import { TimerView } from "./timer-view.js";
-
-const ENTER = "\r";
-const ESC = "\x1b";
-const UP = "\x1b[A";
-const DOWN = "\x1b[B";
-const RIGHT = "\x1b[C";
-const LEFT = "\x1b[D";
-const HOME = "\x1b[H";
-const END = "\x1b[F";
-const DELETE = "\x1b[3~";
-const BACKSPACE = "\x7f";
-const TAB = "\t";
-const ctrl = (letter: string) => String.fromCharCode(letter.charCodeAt(0) - 96);
 
 const tag = (id: string, name: string, archived = false): Tag => ({
   id,
@@ -33,25 +35,6 @@ describe("App", () => {
   const testContext = useTestContext();
   // Registered after useTestContext, so it runs first and no poll hits a closed database.
   afterEach(cleanup);
-
-  async function open(ctx: TestContext) {
-    const model = new TimerModel(ctx, async () => {});
-    const app = render(<App model={model} />);
-    const frame = () => app.lastFrame() ?? "";
-    const see = (text: string | RegExp) =>
-      vi.waitFor(() => expect(frame()).toMatch(text), { interval: 5 });
-    const settle = () => new Promise((resolve) => setTimeout(resolve, 5));
-    /** Sends keys one by one, as a person would. */
-    const press = async (...keys: string[]) => {
-      for (const key of keys) {
-        app.stdin.write(key);
-        // Ink waits a moment after Escape, in case it starts a longer sequence.
-        await (key === ESC ? new Promise((resolve) => setTimeout(resolve, 60)) : settle());
-      }
-    };
-    await settle();
-    return { ...app, model, frame, see, press };
-  }
 
   it("shows the next session, the goal and the keys while idle", async () => {
     const { frame } = await open(testContext());
