@@ -131,4 +131,65 @@ describe.skipIf(!canRunTui)("the TUI in a real terminal", () => {
     expect(tui.raw()).not.toContain("\x07");
     expect(await status(dir)).toMatchObject({ state: "idle", today: { completedFocus: 1 } });
   });
+
+  it("adds and deletes a past session, seen by pomo stats and the stats view", async () => {
+    const dir = dataDir();
+    // Midnight as the start of the day keeps yesterday's 10:00 in the past at any hour.
+    await runPomo(["config", "set", "dayStartsAt", "00:00"], { dataDir: dir });
+    const completed = async () => {
+      const { stdout } = await runPomo(["stats", "--from", "2020-01-01", "--json"], {
+        dataDir: dir,
+      });
+      return (JSON.parse(stdout) as { summary: { completedFocus: number } }).summary.completedFocus;
+    };
+    const tui = open(dir);
+    await tui.see("space start");
+    tui.press("3");
+    await tui.see("(today)");
+    tui.press("\x1b[D");
+    await tui.see("No sessions on this day");
+    tui.press("a");
+    await tui.see("Add a completed focus session");
+    for (const [text, next] of [
+      ["10:00", "› Minutes"],
+      ["", "› Tag"],
+      ["deep work", "› Note"],
+    ] as const) {
+      if (text) {
+        tui.press(text);
+        await tui.see(text);
+      }
+      tui.press("\r");
+      await tui.see(next);
+    }
+    tui.press("\r");
+    await tui.see("Focus session from 10:00 added");
+    expect(await completed()).toBe(1);
+
+    tui.press("2");
+    await tui.see("Streak");
+    tui.press("3");
+    await tui.see("(today)");
+    tui.press("\x1b[D");
+    await tui.see("deep work");
+    tui.press("d");
+    await tui.see("Delete the focus from 10:00?");
+    tui.press("y");
+    await tui.see("Session deleted");
+    expect(await completed()).toBe(0);
+  });
+
+  it("changes settings that other commands use", async () => {
+    const dir = dataDir();
+    const tui = open(dir);
+    await tui.see("space start");
+    tui.press("4");
+    await tui.see("Daily goal");
+    tui.press("\x1b[C");
+    await tui.see("26 (default 25)");
+    expect((await runPomo(["config", "get", "focusMinutes"], { dataDir: dir })).stdout).toContain(
+      "26",
+    );
+    expect((await runPomo(["start"], { dataDir: dir })).stdout).toContain("26:00");
+  });
 });
