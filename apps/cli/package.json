@@ -16,7 +16,7 @@
     "node": ">=26.7"
   },
   "scripts": {
-    "dev": "tsx watch src/main.ts",
+    "dev": "node --watch --import=tsx src/main.ts",
     "start": "tsx src/main.ts",
     "build": "tsdown",
     "test": "vitest run",
