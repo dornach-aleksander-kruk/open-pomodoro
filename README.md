@@ -14,7 +14,7 @@
   <img alt="license: MIT" src="https://img.shields.io/badge/license-MIT-2E9E50">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white">
   <img alt="Node.js 22, 24, 26+" src="https://img.shields.io/badge/Node.js-22%20%7C%2024%20%7C%2026%2B-5FA04E?logo=nodedotjs&logoColor=white">
-  <img alt="tested on Linux" src="https://img.shields.io/badge/tested%20on-Linux-555">
+  <a href="https://github.com/dornach-aleksander-kruk/open-pomodoro/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/dornach-aleksander-kruk/open-pomodoro/actions/workflows/ci.yml/badge.svg"></a>
 </p>
 
 ---
@@ -124,15 +124,15 @@ When a session ends you get a desktop notification and a chime. Turn them off wi
 
 ## Platforms
 
-| Platform       | Status                                                                                       |
-| -------------- | -------------------------------------------------------------------------------------------- |
-| Linux (Ubuntu) | Tested: TUI, CLI commands, desktop notifications and sound                                   |
-| macOS          | Should work, not tested yet                                                                  |
-| Windows        | Should work, not tested yet                                                                  |
-| WSL            | Should work, not tested yet                                                                  |
-| Over SSH       | Should work, not tested yet. The terminal bell instead of the chime is only covered by tests |
+| Platform       | Status                                                                                          |
+| -------------- | ----------------------------------------------------------------------------------------------- |
+| Linux (Ubuntu) | Tested by hand and in CI: TUI, CLI commands, desktop notifications and sound                    |
+| macOS          | Automated tests, including the TUI, pass in CI. Notifications and sound not checked by hand yet |
+| Windows        | Automated tests of the CLI pass in CI. The TUI, notifications and sound not checked yet         |
+| WSL            | Should work, not tested yet                                                                     |
+| Over SSH       | Should work, not tested yet. The terminal bell instead of the chime is only covered by tests    |
 
-If you try `pomo` on a platform that isn't tested yet, please open an issue and say how it went.
+CI runs the tests on Linux, macOS and Windows with Node 22, 24 and 26. If you try `pomo` on a platform that isn't fully tested yet, please open an issue and say how it went.
 
 ## Default settings
 
