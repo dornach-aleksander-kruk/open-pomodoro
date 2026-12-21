@@ -4,7 +4,7 @@
   "private": true,
   "description": "A Pomodoro timer and logger for your terminal, written in TypeScript.",
   "license": "MIT",
-  "author": "Aleksander Kruk <aleksander.kruk@dornach.eu>",
+  "author": "Aleksander Kruk <krukaleksander1990@gmail.com>",
   "type": "module",
   "packageManager": "pnpm@11.9.0",
   "engines": {

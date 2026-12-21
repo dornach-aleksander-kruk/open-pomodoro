@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "description": "A Pomodoro timer and logger for your terminal.",
   "license": "MIT",
-  "author": "Aleksander Kruk <aleksander.kruk@dornach.eu>",
+  "author": "Aleksander Kruk <krukaleksander1990@gmail.com>",
   "type": "module",
   "bin": {
     "pomo": "./dist/main.mjs"
