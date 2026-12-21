@@ -14,7 +14,7 @@
   <img alt="license: MIT" src="https://img.shields.io/badge/license-MIT-2E9E50">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white">
   <img alt="Node.js 26+" src="https://img.shields.io/badge/Node.js-26%2B-5FA04E?logo=nodedotjs&logoColor=white">
-  <img alt="Linux, macOS, Windows" src="https://img.shields.io/badge/platform-Linux%20%7C%20macOS%20%7C%20Windows-555">
+  <img alt="tested on Linux" src="https://img.shields.io/badge/tested%20on-Linux-555">
 </p>
 
 ---
@@ -23,7 +23,7 @@
 
 ## Features
 
-- **Runs anywhere Node runs.** Works on Linux, macOS, Windows, WSL and over SSH. It needs no GUI toolkit and no native addons.
+- **Plain Node, no native addons.** It needs no GUI toolkit, so it should run wherever Node does. So far it has only been tested on Linux: see [Platforms](#platforms).
 - **Full-screen TUI.** A big countdown, a progress bar and your daily goal, controlled from the keyboard.
 - **Scriptable CLI.** Use `pomo start`, `pomo status --json` or `pomo stats --week` from scripts and status bars such as polybar, waybar or tmux.
 - **Configurable timer.** Focus sessions default to 25 minutes, short breaks to 5 minutes and long breaks to 15 minutes. A long break comes after every 4 focus sessions. All of these can be changed.
@@ -121,6 +121,18 @@ Times and statuses of logged sessions can't be edited: delete the session and ad
 Quitting doesn't stop a running session: it keeps counting, and `pomo` picks it up when you open it again. Only an open TUI can alert you, though. The TUI reads the database every second, so `pomo pause` in another terminal shows up in it right away.
 
 When a session ends you get a desktop notification and a chime. Turn them off with `pomo config set notifications off` and `pomo config set sound off`. If no sound player is found, and always over SSH, the terminal bell rings instead of the chime. To start the next session by itself, set `autoStartBreaks` or `autoStartFocus` to `on`. A session that ended more than a minute ago, for example while the laptop was asleep, is only mentioned on screen.
+
+## Platforms
+
+| Platform       | Status                                                                                       |
+| -------------- | -------------------------------------------------------------------------------------------- |
+| Linux (Ubuntu) | Tested: TUI, CLI commands, desktop notifications and sound                                   |
+| macOS          | Should work, not tested yet                                                                  |
+| Windows        | Should work, not tested yet                                                                  |
+| WSL            | Should work, not tested yet                                                                  |
+| Over SSH       | Should work, not tested yet. The terminal bell instead of the chime is only covered by tests |
+
+If you try `pomo` on a platform that isn't tested yet, please open an issue and say how it went.
 
 ## Default settings
 
