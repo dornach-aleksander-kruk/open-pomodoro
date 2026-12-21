@@ -2,19 +2,27 @@ import { spawn } from "node:child_process";
 import { stripVTControlCharacters } from "node:util";
 import { BIN } from "./run-pomo.js";
 
-/** `script` gives a program a real terminal without a native addon; Windows has no such tool. */
+/**
+ * A real terminal without a native addon: util-linux `script` on Linux, and
+ * Python's `pty` module elsewhere, because macOS `script` exits at once when its
+ * input isn't a terminal. Windows has neither.
+ */
 export const canRunTui = process.platform !== "win32";
 
 const quote = (text: string) => `'${text.replaceAll("'", `'\\''`)}'`;
 
+/** Runs argv[1:] in a pseudo-terminal and exits with its exit code. */
+const PTY_SPAWN =
+  "import os, pty, sys; sys.exit(os.waitstatus_to_exitcode(pty.spawn(sys.argv[1:])))";
+
 /** Runs the TUI of the built binary in an 80x24 pseudo-terminal. */
 export function runTui(dataDir: string) {
   const command = `stty cols 80 rows 24; exec ${quote(process.execPath)} ${quote(BIN)}`;
-  const args =
+  const [program, args] =
     process.platform === "linux"
-      ? ["-qec", command, "/dev/null"]
-      : ["-q", "/dev/null", "sh", "-c", command];
-  const child = spawn("script", args, {
+      ? ["script", ["-qec", command, "/dev/null"]]
+      : ["python3", ["-c", PTY_SPAWN, "sh", "-c", command]];
+  const child = spawn(program, args, {
     // With SSH_TTY set, alerts ring the bell instead of reaching the developer's desktop.
     env: { ...process.env, POMO_DATA_DIR: dataDir, SSH_TTY: "/dev/pts/0", TERM: "xterm-256color" },
     stdio: ["pipe", "pipe", "pipe"],
