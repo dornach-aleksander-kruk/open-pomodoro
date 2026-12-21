@@ -19,7 +19,8 @@ describe("resolveDataDir", () => {
     (value) => {
       const expected = envPaths("open-pomodoro", { suffix: "" }).data;
       expect(resolveDataDir({ POMO_DATA_DIR: value })).toBe(expected);
-      expect(expected.endsWith("open-pomodoro")).toBe(true);
+      // e.g. ~/.local/share/open-pomodoro, or %LOCALAPPDATA%\open-pomodoro\Data on Windows
+      expect(expected).toContain("open-pomodoro");
     },
   );
 
