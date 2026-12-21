@@ -197,7 +197,7 @@ pnpm --filter open-pomodoro start --version   # run the CLI once, without watch
 Every feature is covered by both kinds of tests:
 
 - **Unit tests** (`*.test.ts`) sit next to the code in `packages/*` and `apps/cli/src`. TUI components are tested with ink-testing-library. `storage` tests run against in-memory SQLite and against real files, including two connections at once, the way the TUI and a CLI command share the database.
-- **End-to-end tests** (`apps/cli/e2e/*.e2e.test.ts`) build the real `pomo` binary and run it as a separate process with a temporary `POMO_DATA_DIR`, so they never touch your data. The TUI runs in a real pseudo-terminal, made with the `script` command; those tests are skipped on Windows.
+- **End-to-end tests** (`apps/cli/e2e/*.e2e.test.ts`) build the real `pomo` binary and run it as a separate process with a temporary `POMO_DATA_DIR`, so they never touch your data. The TUI runs in a real pseudo-terminal, made with the `script` command on Linux and Python's `pty` module on macOS; those tests are skipped on Windows.
 
 ```bash
 pnpm --filter open-pomodoro test:unit
