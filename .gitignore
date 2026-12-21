@@ -5,3 +5,5 @@ build/
 *.sqlite
 coverage/
 .env
+# Copied from the repository root by prepack, so the npm package has it.
+apps/cli/README.md
