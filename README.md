@@ -198,10 +198,12 @@ Every feature is covered by both kinds of tests:
 
 - **Unit tests** (`*.test.ts`) sit next to the code in `packages/*` and `apps/cli/src`. TUI components are tested with ink-testing-library. `storage` tests run against in-memory SQLite and against real files, including two connections at once, the way the TUI and a CLI command share the database.
 - **End-to-end tests** (`apps/cli/e2e/*.e2e.test.ts`) build the real `pomo` binary and run it as a separate process with a temporary `POMO_DATA_DIR`, so they never touch your data. The TUI runs in a real pseudo-terminal, made with the `script` command on Linux and Python's `pty` module on macOS; those tests are skipped on Windows.
+- **Package tests** (`apps/cli/e2e-package`) pack the CLI the way `pnpm publish` does, install the tarball with npm into an empty folder and run the installed `pomo`. They need the network, so `pnpm test` leaves them out. CI runs them.
 
 ```bash
 pnpm --filter open-pomodoro test:unit
 pnpm --filter open-pomodoro test:e2e
+pnpm --filter open-pomodoro test:package             # needs the network
 pnpm --filter @open-pomodoro/core test:coverage      # fails below 100% lines, 95% branches
 pnpm --filter @open-pomodoro/storage test:coverage   # same thresholds
 ```
