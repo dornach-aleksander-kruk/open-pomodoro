@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logo.svg" alt="open-pomodoro logo" width="160" height="160">
+  <img src="https://raw.githubusercontent.com/dornach-aleksander-kruk/open-pomodoro/main/assets/logo.svg" alt="open-pomodoro logo" width="160" height="160">
 </p>
 
 <h1 align="center">open-pomodoro</h1>
@@ -241,4 +241,4 @@ The source is mounted into the container. Dependencies, the pnpm store and the a
 
 ## License
 
-[MIT](LICENSE) © 2026 Aleksander Kruk
+[MIT](https://github.com/dornach-aleksander-kruk/open-pomodoro/blob/main/LICENSE) © 2026 Aleksander Kruk
