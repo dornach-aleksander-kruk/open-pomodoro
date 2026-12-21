@@ -13,7 +13,7 @@
   <img alt="status: pre-alpha" src="https://img.shields.io/badge/status-pre--alpha-E5484D">
   <img alt="license: MIT" src="https://img.shields.io/badge/license-MIT-2E9E50">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white">
-  <img alt="Node.js 26+" src="https://img.shields.io/badge/Node.js-26%2B-5FA04E?logo=nodedotjs&logoColor=white">
+  <img alt="Node.js 22, 24, 26+" src="https://img.shields.io/badge/Node.js-22%20%7C%2024%20%7C%2026%2B-5FA04E?logo=nodedotjs&logoColor=white">
   <img alt="tested on Linux" src="https://img.shields.io/badge/tested%20on-Linux-555">
 </p>
 
@@ -152,7 +152,7 @@ If you try `pomo` on a platform that isn't tested yet, please open an issue and 
 | ------------- | ---------------------------------------------------------------------------------- |
 | TUI           | [Ink](https://github.com/vadimdemedes/ink): React for the terminal                 |
 | CLI           | commander                                                                          |
-| Runtime       | Node.js 26+ (ESM)                                                                  |
+| Runtime       | Node.js 22.22+, 24.15+ or 26+ (ESM)                                                |
 | Database      | SQLite via built-in `node:sqlite` + [Drizzle ORM](https://orm.drizzle.team) 1.0 RC |
 | Notifications | node-notifier                                                                      |
 | Validation    | zod                                                                                |

@@ -13,7 +13,7 @@
     "dist"
   ],
   "engines": {
-    "node": ">=26.7"
+    "node": "^22.22.2 || ^24.15.0 || >=26"
   },
   "scripts": {
     "dev": "node --watch --import=tsx src/main.ts",
