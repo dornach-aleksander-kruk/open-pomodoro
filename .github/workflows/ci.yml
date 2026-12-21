@@ -49,8 +49,12 @@ jobs:
         shell: bash
         run: |
           node --version
+          # Run every package even if one fails, so a run shows all failures.
+          failed=""
           for dir in packages/core packages/storage apps/cli; do
-            echo "::group::$dir"
-            (cd "$dir" && node ../../node_modules/vitest/vitest.mjs run) || exit 1
-            echo "::endgroup::"
+            (cd "$dir" && node ../../node_modules/vitest/vitest.mjs run) || failed="$failed $dir"
           done
+          if [ -n "$failed" ]; then
+            echo "::error::Tests failed in:$failed"
+            exit 1
+          fi
