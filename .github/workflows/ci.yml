@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Typecheck, lint, format and coverage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm format:check
+      # pnpm test doesn't enforce the coverage thresholds, so check them here.
+      - run: pnpm -r test:coverage
+
+  test:
+    name: Tests (${{ matrix.os }}, Node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        # The oldest versions in the engines range, and the current one.
+        node: ["22.22.2", "24.15.0", "26"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+      - uses: pnpm/action-setup@v6
+      - run: pnpm install --frozen-lockfile
+      # pnpm runs scripts on the Node pinned in devEngines, so call Vitest with
+      # the matrix Node directly. The e2e tests run pomo with the same Node.
+      - name: Unit and e2e tests
+        shell: bash
+        run: |
+          node --version
+          for dir in packages/core packages/storage apps/cli; do
+            echo "::group::$dir"
+            (cd "$dir" && node ../../node_modules/vitest/vitest.mjs run) || exit 1
+            echo "::endgroup::"
+          done
