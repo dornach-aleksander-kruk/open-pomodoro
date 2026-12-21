@@ -20,6 +20,8 @@ export function runTui(dataDir: string) {
     stdio: ["pipe", "pipe", "pipe"],
   });
   let raw = "";
+  let stderr = "";
+  let exitCode: number | null | undefined;
   let seen = 0;
   const watchers = new Set<() => void>();
   const changed = () => watchers.forEach((watcher) => watcher());
@@ -27,10 +29,22 @@ export function runTui(dataDir: string) {
     raw += chunk;
     changed();
   });
+  child.stderr.setEncoding("utf8").on("data", (chunk: string) => (stderr += chunk));
   const exited = new Promise<number | null>((resolve, reject) => {
     child.on("error", reject);
-    child.on("close", resolve);
+    child.on("close", (code) => {
+      exitCode = code;
+      resolve(code);
+    });
   });
+  /** What the terminal showed, plus what explains an empty screen. */
+  const describe = () =>
+    [
+      stripVTControlCharacters(raw.slice(seen)),
+      `--- raw output (last 300 chars): ${JSON.stringify(raw.slice(-300))}`,
+      `--- stderr: ${JSON.stringify(stderr)}`,
+      `--- ${exitCode === undefined ? "still running" : `exited with ${exitCode}`}`,
+    ].join("\n");
 
   return {
     raw: () => raw,
@@ -48,9 +62,7 @@ export function runTui(dataDir: string) {
         };
         const timeout = setTimeout(() => {
           done();
-          reject(
-            new Error(`Never saw "${text}" in:\n${stripVTControlCharacters(raw.slice(seen))}`),
-          );
+          reject(new Error(`Never saw "${text}" in:\n${describe()}`));
         }, 10_000);
         watchers.add(check);
         check();
