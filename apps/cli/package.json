@@ -4,6 +4,26 @@
   "description": "A Pomodoro timer and logger for your terminal.",
   "license": "MIT",
   "author": "Aleksander Kruk <krukaleksander1990@gmail.com>",
+  "keywords": [
+    "pomodoro",
+    "timer",
+    "productivity",
+    "focus",
+    "time-tracking",
+    "cli",
+    "tui",
+    "terminal",
+    "ink"
+  ],
+  "homepage": "https://github.com/dornach-aleksander-kruk/open-pomodoro#readme",
+  "bugs": {
+    "url": "https://github.com/dornach-aleksander-kruk/open-pomodoro/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dornach-aleksander-kruk/open-pomodoro.git",
+    "directory": "apps/cli"
+  },
   "type": "module",
   "bin": {
     "pomo": "./dist/main.mjs"
