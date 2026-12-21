@@ -15,9 +15,9 @@ const quote = (text: string) => `'${text.replaceAll("'", `'\\''`)}'`;
 const PTY_SPAWN =
   "import os, pty, sys; sys.exit(os.waitstatus_to_exitcode(pty.spawn(sys.argv[1:])))";
 
-/** Runs the TUI of the built binary in an 80x24 pseudo-terminal. */
-export function runTui(dataDir: string) {
-  const command = `stty cols 80 rows 24; exec ${quote(process.execPath)} ${quote(BIN)}`;
+/** Runs the TUI of the built binary, or of `bin`, in an 80x24 pseudo-terminal. */
+export function runTui(dataDir: string, bin = BIN) {
+  const command = `stty cols 80 rows 24; exec ${quote(process.execPath)} ${quote(bin)}`;
   const [program, args] =
     process.platform === "linux"
       ? ["script", ["-qec", command, "/dev/null"]]

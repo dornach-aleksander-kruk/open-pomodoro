@@ -40,9 +40,10 @@
     "start": "tsx src/main.ts",
     "build": "tsdown",
     "prepack": "pnpm build && node -e \"require('node:fs').copyFileSync('../../README.md', 'README.md')\"",
-    "test": "vitest run",
+    "test": "vitest run --project unit --project e2e",
     "test:unit": "vitest run --project unit",
     "test:e2e": "vitest run --project e2e",
+    "test:package": "vitest run --project package",
     "test:coverage": "vitest run --project unit --coverage",
     "typecheck": "tsc --noEmit"
   },

@@ -18,13 +18,23 @@ export function createDataDir(): { path: string; cleanup: () => void } {
   return { path, cleanup: () => rmSync(path, { recursive: true, force: true }) };
 }
 
-/** Runs the built `pomo` binary as a separate process. */
+/**
+ * Runs the built `pomo` binary as a separate process, or another copy of it
+ * given as `bin`, such as one installed from the npm package.
+ */
 export function runPomo(
   args: string[],
-  options: { dataDir?: string; input?: string; env?: NodeJS.ProcessEnv } = {},
+  options: {
+    dataDir?: string;
+    input?: string;
+    env?: NodeJS.ProcessEnv;
+    bin?: string;
+    cwd?: string;
+  } = {},
 ): Promise<PomoResult> {
   return new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, [BIN, ...args], {
+    const child = spawn(process.execPath, [options.bin ?? BIN, ...args], {
+      cwd: options.cwd,
       env: {
         ...process.env,
         ...options.env,

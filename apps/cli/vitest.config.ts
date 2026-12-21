@@ -33,6 +33,16 @@ export default defineConfig({
           testTimeout: 20_000,
         },
       },
+      {
+        extends: true,
+        test: {
+          name: "package",
+          include: ["e2e-package/**/*.e2e.test.ts"],
+          // Packs the CLI and installs the tarball with npm, which needs the network.
+          globalSetup: ["e2e-package/global-setup.ts"],
+          testTimeout: 20_000,
+        },
+      },
     ],
   },
 });
