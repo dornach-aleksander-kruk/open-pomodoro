@@ -1,5 +1,5 @@
 import { addDays, type DayKey, elapsedMs, type Session, weekdayOf } from "@open-pomodoro/core";
-import { Box, Text, useInput } from "ink";
+import { Box, useInput } from "ink";
 import { useState } from "react";
 import { formatMinutes, formatTime, kindLabel, WEEKDAYS } from "../format.js";
 import { addPastSession, deleteSession, type PastSession, sessionsOn } from "../history.js";
@@ -9,6 +9,7 @@ import { NoteEditor } from "./note-editor.js";
 import { Confirm, NoticeLine, type ScreenProps, useScreenKeys } from "./screen.js";
 import { TagPicker, visibleRange } from "./tag-picker.js";
 import { TextField, useTextInput } from "./text-input.js";
+import { Text } from "./text.js";
 
 type Panel =
   | { type: "add" }

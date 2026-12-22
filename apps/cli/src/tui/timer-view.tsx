@@ -1,9 +1,10 @@
 import { plannedMsFor } from "@open-pomodoro/core";
-import { Box, Text } from "ink";
+import { Box } from "ink";
 import { formatClock, kindLabel } from "../format.js";
 import type { Status } from "../timer.js";
 import { bigClock, goalDots, progressBar } from "./digits.js";
 import type { Snapshot } from "./model.js";
+import { Text } from "./text.js";
 
 const MAX_BAR = 48;
 

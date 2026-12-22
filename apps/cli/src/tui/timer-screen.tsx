@@ -1,11 +1,12 @@
 import type { Session } from "@open-pomodoro/core";
-import { Box, Text } from "ink";
+import { Box } from "ink";
 import { useState } from "react";
 import type { Status } from "../timer.js";
 import { NoteEditor } from "./note-editor.js";
 import { Confirm, NoticeLine, type ScreenProps, useScreenKeys } from "./screen.js";
 import { TagPicker } from "./tag-picker.js";
 import { TimerView } from "./timer-view.js";
+import { Text } from "./text.js";
 
 type Panel =
   | { type: "abandon" }

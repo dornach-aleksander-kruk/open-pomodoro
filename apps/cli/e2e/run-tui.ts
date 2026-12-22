@@ -16,7 +16,7 @@ const PTY_SPAWN =
   "import os, pty, sys; sys.exit(os.waitstatus_to_exitcode(pty.spawn(sys.argv[1:])))";
 
 /** Runs the TUI of the built binary, or of `bin`, in an 80x24 pseudo-terminal. */
-export function runTui(dataDir: string, bin = BIN) {
+export function runTui(dataDir: string, bin = BIN, env: NodeJS.ProcessEnv = {}) {
   const command = `stty cols 80 rows 24; exec ${quote(process.execPath)} ${quote(bin)}`;
   const [program, args] =
     process.platform === "linux"
@@ -24,7 +24,13 @@ export function runTui(dataDir: string, bin = BIN) {
       : ["python3", ["-c", PTY_SPAWN, "sh", "-c", command]];
   const child = spawn(program, args, {
     // With SSH_TTY set, alerts ring the bell instead of reaching the developer's desktop.
-    env: { ...process.env, POMO_DATA_DIR: dataDir, SSH_TTY: "/dev/pts/0", TERM: "xterm-256color" },
+    env: {
+      ...process.env,
+      POMO_DATA_DIR: dataDir,
+      SSH_TTY: "/dev/pts/0",
+      TERM: "xterm-256color",
+      ...env,
+    },
     stdio: ["pipe", "pipe", "pipe"],
   });
   let raw = "";

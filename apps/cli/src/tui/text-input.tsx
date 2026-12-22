@@ -1,5 +1,6 @@
-import { Text, useInput, usePaste } from "ink";
+import { useInput, usePaste } from "ink";
 import { useState } from "react";
+import { Text } from "./text.js";
 
 export interface TextValue {
   /** Whole characters, so an emoji is never cut in half. */

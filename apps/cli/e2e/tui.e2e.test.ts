@@ -14,8 +14,8 @@ describe.skipIf(!canRunTui)("the TUI in a real terminal", () => {
     for (const tui of running.splice(0)) tui.kill();
   });
 
-  const open = (dir: string) => {
-    const tui = runTui(dir);
+  const open = (dir: string, env: NodeJS.ProcessEnv = {}) => {
+    const tui = runTui(dir, undefined, env);
     running.push(tui);
     return tui;
   };
@@ -191,5 +191,40 @@ describe.skipIf(!canRunTui)("the TUI in a real terminal", () => {
       "26",
     );
     expect((await runPomo(["start"], { dataDir: dir })).stdout).toContain("26:00");
+  });
+
+  /** Escape codes that set a foreground or background color. */
+  // eslint-disable-next-line no-control-regex
+  const COLOR = /\x1b\[(?:3[0-8]|4[0-8]|9[0-7]|10[0-7])[;m]/;
+
+  it("shows no colors with NO_COLOR, but keeps the cursor and the active tab visible", async () => {
+    const dir = dataDir();
+    await runPomo(["start", "--tag", "writing"], { dataDir: dir });
+    const tui = open(dir, { NO_COLOR: "1" });
+    await tui.see("›1 Timer");
+    await tui.see("space pause");
+    for (const [key, text] of [
+      ["2", "›2 Stats"],
+      ["3", "›3 History"],
+      ["4", "›4 Settings"],
+      ["1", "›1 Timer"],
+      ["n", "Note for the focus session"],
+      ["\r", "Note"],
+      ["x", "Abandon this focus session?"],
+      ["y", "Focus abandoned"],
+    ] as const) {
+      tui.press(key);
+      await tui.see(text);
+    }
+    tui.press("q");
+    expect(await tui.exited).toBe(0);
+    expect(tui.raw()).not.toMatch(COLOR);
+    expect(tui.raw()).toContain("\x1b[7m");
+  });
+
+  it("uses colors without NO_COLOR", async () => {
+    const tui = open(dataDir(), { NO_COLOR: "" });
+    await tui.see("space start");
+    expect(tui.raw()).toMatch(COLOR);
   });
 });

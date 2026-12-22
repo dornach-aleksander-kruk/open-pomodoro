@@ -1,4 +1,4 @@
-import { Box, Text, useApp, useInput, useWindowSize } from "ink";
+import { Box, useApp, useInput, useWindowSize } from "ink";
 import { type ComponentType, useEffect, useState, useSyncExternalStore } from "react";
 import { formatClock, kindLabel } from "../format.js";
 import type { Status } from "../timer.js";
@@ -8,6 +8,7 @@ import { type ScreenProps, type View, VIEWS } from "./screen.js";
 import { SettingsScreen } from "./settings-screen.js";
 import { StatsScreen } from "./stats-screen.js";
 import { TimerScreen } from "./timer-screen.js";
+import { noColor, Text } from "./text.js";
 
 const SCREENS: Record<View, ComponentType<ScreenProps>> = {
   timer: TimerScreen,
@@ -88,13 +89,19 @@ export function App({ model }: { model: TimerModel }) {
 
   const Screen = SCREENS[view];
   return (
-    <Box flexDirection="column" borderStyle="round" borderColor="gray" paddingX={2}>
+    <Box
+      flexDirection="column"
+      borderStyle="round"
+      paddingX={2}
+      {...(noColor() ? {} : { borderColor: "gray" })}
+    >
       <Box justifyContent="space-between">
         <Text wrap="truncate">
           {VIEWS.map((name, i) => (
             <Text key={name} {...(name === view ? { bold: true } : { dimColor: true })}>
-              {i + 1} {TITLES[name]}
-              {"  "}
+              {/* Marked with more than style, for terminals without it. */}
+              {name === view ? "›" : " "}
+              {i + 1} {TITLES[name]}{" "}
             </Text>
           ))}
         </Text>

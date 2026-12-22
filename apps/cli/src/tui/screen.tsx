@@ -1,5 +1,6 @@
-import { Box, type Key, Text, useInput } from "ink";
+import { Box, type Key, useInput } from "ink";
 import type { Notice, Snapshot, TimerModel } from "./model.js";
+import { Text } from "./text.js";
 
 export const VIEWS = ["timer", "stats", "history", "settings"] as const;
 export type View = (typeof VIEWS)[number];

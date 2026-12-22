@@ -1,7 +1,8 @@
 import { MAX_NOTE_LENGTH, type Session } from "@open-pomodoro/core";
-import { Box, Text, useInput } from "ink";
+import { Box, useInput } from "ink";
 import { formatTime } from "../format.js";
 import { TextField, useTextInput } from "./text-input.js";
+import { Text } from "./text.js";
 
 export interface NoteEditorProps {
   session: Session;

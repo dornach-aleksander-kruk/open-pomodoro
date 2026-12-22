@@ -5,11 +5,12 @@ import {
   type SettingKey,
   type Settings,
 } from "@open-pomodoro/core";
-import { Box, Text, useInput } from "ink";
+import { Box, useInput } from "ink";
 import { useState } from "react";
 import { WEEKDAYS } from "../format.js";
 import { NoticeLine, type ScreenProps, useScreenKeys } from "./screen.js";
 import { TextField, useTextInput } from "./text-input.js";
+import { Text } from "./text.js";
 
 const LABELS: Record<SettingKey, string> = {
   focusMinutes: "Focus session (minutes)",

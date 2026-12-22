@@ -1,8 +1,9 @@
 import { findTagByName, type Tag } from "@open-pomodoro/core";
-import { Box, Text, useInput } from "ink";
+import { Box, useInput } from "ink";
 import { useState } from "react";
 import type { TimerModel } from "./model.js";
 import { TextField, useTextInput } from "./text-input.js";
+import { Text } from "./text.js";
 
 export type TagRow =
   { type: "none" } | { type: "tag"; tag: Tag } | { type: "create"; name: string };

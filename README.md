@@ -79,6 +79,8 @@ A session that ran out while nothing was open is completed at the moment it ran 
 
 `1`–`4` switch between the timer, stats, history and settings. The timer keeps running and alerts you in every view. `?` shows the keys of the current view and `q` quits.
 
+Set [`NO_COLOR`](https://no-color.org) to any value to turn colors off.
+
 **Timer**
 
 | Key       | Action                                  |

@@ -1,10 +1,11 @@
 import { addDays, type DaySummary, weekdayOf, weekStartOf } from "@open-pomodoro/core";
-import { Box, Text } from "ink";
+import { Box } from "ink";
 import { useMemo, useState } from "react";
 import { formatMinutes, formatPercent, WEEKDAYS } from "../format.js";
 import { collectStats, currentStreak, daysIn } from "../stats.js";
 import { goalBar, heatmap, heatmapStart } from "./charts.js";
 import { NoticeLine, type ScreenProps, useScreenKeys } from "./screen.js";
+import { Text } from "./text.js";
 
 const BAR_WIDTH = 24;
 const MAX_TAGS = 7;
