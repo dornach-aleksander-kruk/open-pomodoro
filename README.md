@@ -245,7 +245,7 @@ The source is mounted into the container. Dependencies, the pnpm store and the a
 - [x] TUI: timer view, tags, interruptions, notifications, session recovery
 - [x] TUI: stats, history, settings
 - [ ] Publish to npm
-- [ ] Later: a background daemon, so the timer keeps running with the terminal closed
+- [ ] Next, after 1.0: a background daemon, so `pomo` can alert you with the terminal closed
 
 ## License
 
