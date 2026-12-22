@@ -19,6 +19,7 @@ The first release, planned as 1.0.0.
 - CLI commands for scripts and status bars: `start`, `pause`, `resume`, `skip`, `abandon`, `status [--json]`, `stats`, `export`, `import` and `config`.
 - JSON backup and restore, merged with existing data or replacing it, and CSV export of sessions.
 - Local SQLite database, in the platform's data folder or in `POMO_DATA_DIR`.
-- Runs on Node.js 22.22+, 24.15+ and 26+. Tested on Linux, and CI runs the tests on Linux, macOS and Windows.
+- A copy of the database before an update changes its format, and a clear error when an older `pomo` opens a database from a newer one.
+- Runs on Node.js 22.22+, 24.15+ and 26+. Tested on Linux, and CI runs the tests on Linux, macOS and Windows. On an older Node, `pomo` says which versions work.
 
 [Unreleased]: https://github.com/dornach-aleksander-kruk/open-pomodoro/commits/main

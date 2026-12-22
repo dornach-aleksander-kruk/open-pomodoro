@@ -134,6 +134,12 @@ When a session ends you get a desktop notification and a chime. Turn them off wi
 
 CI runs the tests on Linux, macOS and Windows with Node 22, 24 and 26. If you try `pomo` on a platform that isn't fully tested yet, please open an issue and say how it went.
 
+## Your data
+
+Data is stored in `pomo.sqlite` in the platform's data folder (for example `~/.local/share/open-pomodoro` on Linux), or in `POMO_DATA_DIR` when it is set.
+
+When an update of `pomo` changes the database format, it first copies your data to `pomo-before-<migration>.sqlite` in the same folder. An older `pomo` refuses to open a database that a newer one has updated. To go back to the older version, close `pomo`, move `pomo.sqlite` and any `pomo.sqlite-wal` and `pomo.sqlite-shm` files elsewhere, and rename the copy to `pomo.sqlite`. Sessions logged after the update won't be in it.
+
 ## Default settings
 
 | Setting                 | Default                                                |
@@ -216,9 +222,7 @@ The schema lives in `packages/storage/src/schema.ts`. After changing it, generat
 pnpm --filter @open-pomodoro/storage db:generate --name <what-changed>
 ```
 
-`pomo` applies pending migrations when it opens the database. A test fails if the schema and the migrations drift apart.
-
-Data is stored in `pomo.sqlite` in the platform's data folder (for example `~/.local/share/open-pomodoro` on Linux), or in `POMO_DATA_DIR` when it is set.
+`pomo` applies pending migrations when it opens the database. A test fails if the schema and the migrations drift apart. Never rename a released migration: `pomo` compares their names to tell whether a database comes from a newer version.
 
 ### In Docker
 
