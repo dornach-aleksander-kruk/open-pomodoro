@@ -58,3 +58,21 @@ jobs:
             echo "::error::Tests failed in:$failed"
             exit 1
           fi
+
+  old-node:
+    name: Clear error on an old Node
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter ./apps/cli build
+      # 20 has no node:sqlite, and Drizzle can't use the one in 22.13.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "20"
+      - run: docker/check-old-node.sh node
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22.13.0"
+      - run: docker/check-old-node.sh node
