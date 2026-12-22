@@ -4,7 +4,9 @@ All notable changes to open-pomodoro are recorded here. The format follows [Keep
 
 ## [Unreleased]
 
-The first release, planned as 1.0.0.
+## [1.0.0] - 2026-12-22
+
+The first release.
 
 ### Added
 
@@ -23,4 +25,5 @@ The first release, planned as 1.0.0.
 - A copy of the database before an update changes its format, and a clear error when an older `pomo` opens a database from a newer one.
 - Runs on Node.js 22.22+, 24.15+ and 26+. Tested on Linux, and CI runs the tests on Linux, macOS and Windows. On an older Node, `pomo` says which versions work.
 
-[Unreleased]: https://github.com/dornach-aleksander-kruk/open-pomodoro/commits/main
+[Unreleased]: https://github.com/dornach-aleksander-kruk/open-pomodoro/compare/v1.0.0...main
+[1.0.0]: https://github.com/dornach-aleksander-kruk/open-pomodoro/releases/tag/v1.0.0

@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img alt="status: pre-alpha" src="https://img.shields.io/badge/status-pre--alpha-E5484D">
+  <a href="https://www.npmjs.com/package/open-pomodoro"><img alt="npm version" src="https://img.shields.io/npm/v/open-pomodoro?color=E5484D"></a>
   <img alt="license: MIT" src="https://img.shields.io/badge/license-MIT-2E9E50">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white">
   <img alt="Node.js 22, 24, 26+" src="https://img.shields.io/badge/Node.js-22%20%7C%2024%20%7C%2026%2B-5FA04E?logo=nodedotjs&logoColor=white">
@@ -19,16 +19,25 @@
 
 ---
 
-> **Status:** early development. The TUI and the CLI commands work, but the package is not on npm yet.
+## Install
+
+You need [Node.js](https://nodejs.org) 22.22.2+, 24.15+ or 26+.
+
+```bash
+npm install -g open-pomodoro
+pomo
+```
+
+Or try it without installing: `npx open-pomodoro`. To update, run `npm install -g open-pomodoro@latest`.
 
 ## Features
 
-- **Plain Node, no native addons.** It needs no GUI toolkit, so it should run wherever Node does. So far it has only been tested on Linux: see [Platforms](#platforms).
+- **Plain Node, no native addons.** It needs no GUI toolkit, so it should run wherever Node does. See [Platforms](#platforms) for what has been tested.
 - **Full-screen TUI.** A big countdown, a progress bar and your daily goal, controlled from the keyboard.
 - **Scriptable CLI.** Use `pomo start`, `pomo status --json` or `pomo stats --week` from scripts and status bars such as polybar, waybar or tmux.
 - **Configurable timer.** Focus sessions default to 25 minutes, short breaks to 5 minutes and long breaks to 15 minutes. A long break comes after every 4 focus sessions. All of these can be changed.
 - **Daily goal.** The default goal is 16 focus sessions a day, and you can set your own. Only completed sessions count toward it.
-- **Tags.** Assign each session to a task or project, then filter your stats by tag.
+- **Tags.** Assign each session to a task or project, and see how your focus time splits between them.
 - **Notes and interruptions.** Add a note to a session and count internal and external interruptions. A focus session stopped early is logged as abandoned and doesn't count toward the goal: a Pomodoro is indivisible.
 - **Notifications and sound.** You get a native desktop notification and a chime when a session or a break ends. If neither is available, the terminal bell rings instead.
 - **Stats.**
@@ -244,7 +253,7 @@ The source is mounted into the container. Dependencies, the pnpm store and the a
 - [x] CLI commands: `start`, `pause`, `resume`, `skip`, `abandon`, `status`, `stats`, `export`, `import`, `config`
 - [x] TUI: timer view, tags, interruptions, notifications, session recovery
 - [x] TUI: stats, history, settings
-- [ ] Publish to npm
+- [x] First release on npm
 - [ ] Next, after 1.0: a background daemon, so `pomo` can alert you with the terminal closed
 
 ## License

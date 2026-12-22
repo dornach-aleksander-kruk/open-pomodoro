@@ -1,6 +1,6 @@
 {
   "name": "open-pomodoro",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "A Pomodoro timer and logger for your terminal.",
   "license": "MIT",
   "author": "Aleksander Kruk <krukaleksander1990@gmail.com>",
