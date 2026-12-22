@@ -1,7 +1,9 @@
 import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
+import { readMigrationFiles } from "drizzle-orm/migrator";
 import { drizzle } from "drizzle-orm/node-sqlite";
 import { migrate } from "drizzle-orm/node-sqlite/migrator";
+import { appliedMigrations, assertNotNewer } from "./migrations.js";
 
 export type Database = ReturnType<typeof createDatabase>;
 
@@ -25,11 +27,17 @@ export interface OpenOptions {
   migrationsFolder?: string;
 }
 
-/** Opens the database and brings its schema up to date. Applied migrations are skipped. */
+/**
+ * Opens the database and brings its schema up to date. Applied migrations are
+ * skipped. A database from a newer version is refused.
+ */
 export function openDatabase(path: string, options: OpenOptions = {}): Database {
+  const migrationsFolder = options.migrationsFolder ?? MIGRATIONS_FOLDER;
   const db = createDatabase(path);
   try {
-    migrate(db, { migrationsFolder: options.migrationsFolder ?? MIGRATIONS_FOLDER });
+    const known = readMigrationFiles({ migrationsFolder }).map((migration) => migration.name);
+    assertNotNewer(appliedMigrations(db.$client), known);
+    migrate(db, { migrationsFolder });
   } catch (error) {
     db.$client.close();
     throw error;

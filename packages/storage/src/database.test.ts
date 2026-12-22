@@ -1,9 +1,10 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { eq, sql } from "drizzle-orm";
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import { describe, expect, it } from "vitest";
-import { createDatabase, openDatabase } from "./database.js";
+import { createDatabase, MIGRATIONS_FOLDER, openDatabase } from "./database.js";
+import { StorageError } from "./errors.js";
 import { useTempDirs } from "./test-helpers.js";
 
 const notes = sqliteTable("notes", {
@@ -90,5 +91,61 @@ describe("openDatabase", () => {
     const again = createDatabase(path);
     expect(tableNames(again)).not.toContain("sessions");
     again.$client.close();
+  });
+});
+
+describe("openDatabase after an update of pomo", () => {
+  const tempDir = useTempDirs();
+  const NEXT = "20990101000000_next";
+
+  /** The real migrations plus one from a future version. */
+  function nextMigrations(sqlText = "ALTER TABLE tags ADD COLUMN emoji text;"): string {
+    const folder = join(tempDir(), "migrations");
+    cpSync(MIGRATIONS_FOLDER, folder, { recursive: true });
+    mkdirSync(join(folder, NEXT));
+    writeFileSync(join(folder, NEXT, "migration.sql"), sqlText);
+    return folder;
+  }
+
+  /** A database file made by the current version, with one tag. */
+  function currentDatabase(): { dir: string; path: string } {
+    const dir = tempDir();
+    const path = join(dir, "pomo.sqlite");
+    const db = openDatabase(path);
+    addTag(db, "writing");
+    db.$client.close();
+    return { dir, path };
+  }
+
+  const addTag = (db: ReturnType<typeof createDatabase>, name: string) =>
+    db.$client.prepare("INSERT INTO tags (id, name, archived) VALUES (?, ?, 0)").run(name, name);
+
+  function read(path: string) {
+    const { $client } = createDatabase(path);
+    try {
+      return {
+        tags: $client
+          .prepare("SELECT name FROM tags ORDER BY name")
+          .all()
+          .map((row) => row.name),
+        columns: $client
+          .prepare("SELECT name FROM pragma_table_info('tags')")
+          .all()
+          .map((row) => row.name),
+      };
+    } finally {
+      $client.close();
+    }
+  }
+
+  it("refuses a database from a newer version and leaves it unchanged", () => {
+    const { dir, path } = currentDatabase();
+    openDatabase(path, { migrationsFolder: nextMigrations() }).$client.close();
+    const files = readdirSync(dir);
+
+    expect(() => openDatabase(path)).toThrow(StorageError);
+    expect(() => openDatabase(path)).toThrow("newer version of pomo");
+    expect(read(path)).toMatchObject({ tags: ["writing"] });
+    expect(readdirSync(dir)).toEqual(files);
   });
 });
