@@ -5,6 +5,7 @@ import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import { describe, expect, it } from "vitest";
 import { createDatabase, MIGRATIONS_FOLDER, openDatabase } from "./database.js";
 import { StorageError } from "./errors.js";
+import { backupPath, backUpBefore } from "./migrations.js";
 import { useTempDirs } from "./test-helpers.js";
 
 const notes = sqliteTable("notes", {
@@ -137,6 +138,73 @@ describe("openDatabase after an update of pomo", () => {
       $client.close();
     }
   }
+
+  it("copies the data before migrating it, including what is only in the WAL", () => {
+    const { path } = currentDatabase();
+    const other = createDatabase(path);
+    addTag(other, "reading");
+
+    openDatabase(path, { migrationsFolder: nextMigrations() }).$client.close();
+    other.$client.close();
+
+    expect(read(path).columns).toContain("emoji");
+    const backup = read(backupPath(path, NEXT));
+    expect(backup.tags).toEqual(["reading", "writing"]);
+    expect(backup.columns).not.toContain("emoji");
+  });
+
+  it("makes a copy that this version can open", () => {
+    const { path } = currentDatabase();
+    openDatabase(path, { migrationsFolder: nextMigrations() }).$client.close();
+    const db = openDatabase(backupPath(path, NEXT));
+    expect(db.$client.prepare("SELECT name FROM tags").all()).toHaveLength(1);
+    db.$client.close();
+  });
+
+  it("makes no copy for a new database or when nothing is pending", () => {
+    const { dir, path } = currentDatabase();
+    openDatabase(path).$client.close();
+    expect(readdirSync(dir)).toEqual(["pomo.sqlite"]);
+  });
+
+  it("keeps the data when a migration fails, and one copy with the latest data", () => {
+    const { dir, path } = currentDatabase();
+    const broken = nextMigrations(
+      "ALTER TABLE tags ADD COLUMN emoji text;--> statement-breakpoint\nTHIS IS NOT SQL;",
+    );
+    expect(() => openDatabase(path, { migrationsFolder: broken })).toThrow();
+    expect(read(path)).toMatchObject({ tags: ["writing"] });
+    expect(read(path).columns).not.toContain("emoji");
+
+    const db = openDatabase(path);
+    addTag(db, "reading");
+    db.$client.close();
+    expect(() => openDatabase(path, { migrationsFolder: broken })).toThrow();
+    expect(read(backupPath(path, NEXT)).tags).toEqual(["reading", "writing"]);
+    expect(readdirSync(dir).sort()).toEqual([`pomo-before-${NEXT}.sqlite`, "pomo.sqlite"]);
+  });
+
+  it("doesn't migrate when the copy can't be made", () => {
+    const { path } = currentDatabase();
+    // A folder in the way makes the final rename fail.
+    mkdirSync(join(backupPath(path, NEXT), "in-the-way"), { recursive: true });
+
+    const open = () => openDatabase(path, { migrationsFolder: nextMigrations() });
+    expect(open).toThrow(StorageError);
+    expect(open).toThrow("couldn't back up your data before updating it, so nothing was changed");
+    expect(read(path).columns).not.toContain("emoji");
+  });
+
+  it("keeps the first copy when another pomo migrated in the meantime", () => {
+    const { dir, path } = currentDatabase();
+    const migrated = openDatabase(path, { migrationsFolder: nextMigrations() });
+    // This process saw the migration as pending just before the other one applied it.
+    backUpBefore(migrated.$client, path, NEXT);
+    migrated.$client.close();
+
+    expect(read(backupPath(path, NEXT)).columns).not.toContain("emoji");
+    expect(readdirSync(dir).filter((name) => name.endsWith(".tmp"))).toEqual([]);
+  });
 
   it("refuses a database from a newer version and leaves it unchanged", () => {
     const { dir, path } = currentDatabase();
